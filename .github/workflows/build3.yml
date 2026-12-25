@@ -1,0 +1,126 @@
+name: build3
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Place sources
+        run: |
+          mkdir -p lib assets/packs assets/fonts
+          if [ -f app.dart ]; then mv -f app.dart lib/main.dart; fi
+          rm -f main.dart 'main (2).dart'
+          for f in evolution coffee vitamind; do
+            if [ -f "$f.json" ]; then mv -f "$f.json" "assets/packs/$f.json"; fi
+          done
+          ls -l lib assets/packs
+
+      - name: Fonts (OFL)
+        run: |
+          base=https://cdn.jsdelivr.net/gh/google/fonts@main/ofl
+          fetch() { curl -fsSL --retry 4 --retry-delay 3 --retry-all-errors -o "assets/fonts/$2" "$base/$1"; }
+          fetch ibmplexsansarabic/IBMPlexSansArabic-Regular.ttf  IBMPlexSansArabic-Regular.ttf
+          fetch ibmplexsansarabic/IBMPlexSansArabic-Medium.ttf   IBMPlexSansArabic-Medium.ttf
+          fetch ibmplexsansarabic/IBMPlexSansArabic-SemiBold.ttf IBMPlexSansArabic-SemiBold.ttf
+          fetch ibmplexsansarabic/IBMPlexSansArabic-Bold.ttf     IBMPlexSansArabic-Bold.ttf
+          fetch arefruqaa/ArefRuqaa-Regular.ttf                  ArefRuqaa-Regular.ttf
+          fetch arefruqaa/ArefRuqaa-Bold.ttf                     ArefRuqaa-Bold.ttf
+          fetch ibmplexsansarabic/OFL.txt                        OFL-IBMPlex.txt
+          fetch arefruqaa/OFL.txt                                OFL-ArefRuqaa.txt
+          ls -l assets/fonts
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.4'
+          channel: stable
+          cache: true
+
+      - name: Scaffold Android shell
+        run: |
+          flutter create --platforms=android --org com.hamasa --project-name masader .
+          rm -rf test analysis_options.yaml
+          python3 - <<'PY'
+          import pathlib
+          p = pathlib.Path('android/app/build.gradle.kts')
+          s = p.read_text()
+          signing = '''android {
+              signingConfigs {
+                  create("release") {
+                      val ks = System.getenv("KEYSTORE_PATH")
+                      if (ks != null && file(ks).exists()) {
+                          storeFile = file(ks)
+                          storePassword = System.getenv("KEYSTORE_PASSWORD")
+                          keyAlias = System.getenv("KEY_ALIAS") ?: "masader"
+                          keyPassword = System.getenv("KEY_PASSWORD")
+                      }
+                  }
+              }
+          '''
+          s = s.replace('android {', signing, 1)
+          s = s.replace('signingConfig = signingConfigs.getByName("debug")',
+                        'signingConfig = signingConfigs.getByName("release")')
+          p.write_text(s)
+          m = pathlib.Path('android/app/src/main/AndroidManifest.xml')
+          t = m.read_text().replace('android:label="masader"', 'android:label="المصادر"')
+          m.write_text(t)
+          print('patched gradle + manifest')
+          PY
+          grep -n signingConfig android/app/build.gradle.kts
+
+      - run: flutter pub get
+      - name: Analyze
+        run: flutter analyze
+
+      - name: Release keystore
+        env:
+          KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
+        run: |
+          if [ -n "$KEYSTORE_B64" ]; then
+            echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/masader-release.jks"
+            echo "KEYSTORE_PATH=$RUNNER_TEMP/masader-release.jks" >> "$GITHUB_ENV"
+          else
+            echo "no keystore secret: build will be debug-signed and rejected below"
+          fi
+
+      - name: Build release APK
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: flutter build apk --release --target-platform android-arm64
+
+      - name: Verify signing
+        run: |
+          cd build/app/outputs/flutter-apk
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --print-certs app-release.apk | tee /tmp/certs.txt
+          if grep -qi 'Android Debug' /tmp/certs.txt; then
+            echo "::error::APK is debug-signed, not release-signed"
+            exit 1
+          fi
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cp build/app/outputs/flutter-apk/app-release.apk masader-arm64.apk
+          gh release view v0.1.0 >/dev/null 2>&1 || gh release create v0.1.0 --title "المصادر 0.1.0" --notes "أول نسخة: ٣ أسئلة مراجَعة، شغالة من غير إنترنت."
+          gh release upload v0.1.0 masader-arm64.apk --clobber
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: masader-arm64
+          path: build/app/outputs/flutter-apk/app-release.apk
