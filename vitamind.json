@@ -1,0 +1,310 @@
+{
+ "schema_version": "0.1",
+ "claim_id": "vitamind",
+ "claim_ar": "فيتامين د بيحمي من الأمراض",
+ "claim_checkable": true,
+ "claim_note_ar": "السؤال اللي بنجاوب عليه: هل مكملات فيتامين د بتقلل خطر المرض عند البالغين؟",
+ "narrowed_questions": [
+  {
+   "id": "sq1-supplements",
+   "question_ar": "هل مكملات فيتامين د بتقلل خطر المرض عند البالغين؟",
+   "question_en": "Do vitamin D supplements reduce disease risk in adults?"
+  }
+ ],
+ "labels": {
+  "supports": {
+   "ar": "يدعم",
+   "def_ar": "المصدر بيقول الموقف ده صريح"
+  },
+  "contradicts": {
+   "ar": "يعارض",
+   "def_ar": "المصدر بيقول العكس صريح"
+  },
+  "mixed": {
+   "ar": "مختلط",
+   "def_ar": "بيأيد جزء وبيعترض على جزء، أو بيدي نتيجة مش حاسمة"
+  },
+  "no_position": {
+   "ar": "مالوش موقف",
+   "def_ar": "المصدر بيتكلم في حاجة تانية خالص"
+  },
+  "assumes": {
+   "ar": "بيفترضه",
+   "def_ar": "المصدر بيعتبر الحاجة دي مسلّمة من غير ما يناقشها"
+  }
+ },
+ "subquestions": {
+  "sq1-supplements": {
+   "coverage": {
+    "sources_found": 87,
+    "sources_reviewed": 7,
+    "positions": {
+     "supports": 0,
+     "contradicts": 3,
+     "mixed": 3,
+     "no_position": 1,
+     "assumes": 0
+    },
+    "opposition_state": "strongest_evidence_against",
+    "opposition_note_ar": "أقوى الأدلة (تجارب عشوائية كبيرة ومراجعات ٢٠٢٥–٢٠٢٦) مابتلاقيش فايدة على الجلطات والسرطان والكسور عند البالغين اللي عندهم فيتامين د كفاية. الفوايد بتظهر في ناس ناقصهم فيتامين د أصلاً أو في حالات معينة.",
+    "assumes_note_ar": null,
+    "quote_positions": {
+     "supports": 2,
+     "contradicts": 3,
+     "mixed": 3,
+     "no_position": 1,
+     "assumes": 0
+    },
+    "counting_note_ar": "العدّ بيتحسب مرتين: مرة لكل مصدر حسب موقفه العام، ومرة لكل اقتباس، لأن مصدر واحد ممكن يحمل اقتباسين في اتجاهين."
+   },
+   "sources": [
+    {
+     "doi": "10.1093/ajcn/nqab419",
+     "title": "Vitamin D supplementation and prevention of cardiovascular disease and cancer in the Finnish Vitamin D Trial: a randomized controlled trial",
+     "journal": "American Journal of Clinical Nutrition",
+     "year": "2021",
+     "date": "2021",
+     "url": "https://doi.org/10.1093/ajcn/nqab419",
+     "study_type": "randomized controlled trial",
+     "is_preprint": false,
+     "cited_by": 155,
+     "retraction_check": {
+      "status": "clean",
+      "via": "crossref",
+      "checked_at": "2026-12-26T01:20:00+02:00"
+     },
+     "rubric": {
+      "design_rank": 5,
+      "design_label": "randomized controlled trial"
+     },
+     "label": "contradicts",
+     "label_note_ar": "تجربة عشوائية كبيرة، وأقوى نوع دليل في السؤال ده.",
+     "quote_text_note_ar": null,
+     "quotes": [
+      {
+       "en": "CONCLUSIONS: Vitamin D3 supplementation did not lower the incidences of major CVD events or invasive cancer among older adults, possibly due to sufficient vitamin D status in most participants at baseline.",
+       "ar": "الخلاصة: مكملات فيتامين د٣ مقللتش حدوث أمراض القلب الكبيرة أو السرطان الغازي عند كبار السن، وده ممكن يكون لأن أغلب المشاركين كان عندهم فيتامين د كفاية من الأول.",
+       "label": "contradicts"
+      }
+     ],
+     "reviewed": true
+    },
+    {
+     "doi": "10.1136/bmj-2025-088050",
+     "title": "Calcium, vitamin D, or combined supplementation to prevent fractures and falls: systematic review and meta-analysis",
+     "journal": "BMJ",
+     "year": "2026",
+     "date": "2026",
+     "url": "https://doi.org/10.1136/bmj-2025-088050",
+     "study_type": "systematic review / meta-analysis",
+     "is_preprint": false,
+     "cited_by": 11,
+     "retraction_check": {
+      "status": "clean",
+      "via": "crossref",
+      "checked_at": "2026-12-26T01:20:00+02:00"
+     },
+     "rubric": {
+      "design_rank": 6,
+      "design_label": "systematic review / meta-analysis"
+     },
+     "label": "contradicts",
+     "label_note_ar": "مراجعة BMJ ٢٠٢٦، أحدث وأقوى ملخص لسؤال الكسور والسقوط.",
+     "quote_text_note_ar": null,
+     "quotes": [
+      {
+       "en": "Conclusion Based on absolute risk reductions and thresholds considered clinically meaningful, this review found little to no benefits from use of calcium, vitamin D, or combined supplementation on the prevention of fractures and falls.",
+       "ar": "الخلاصة: بناءً على الانخفاض المطلق في الخطر وبالحدود اللي بتعتبر سريريًا مهمة، المراجعة دي ملقيتش فايدة تذكر من الكالسيوم أو فيتامين د أو الاتنين مع بعض في منع الكسور والسقوط.",
+       "label": "contradicts"
+      }
+     ],
+     "reviewed": true
+    },
+    {
+     "doi": "10.1080/10408398.2022.2056574",
+     "title": "Association between vitamin D supplementation and cancer incidence and mortality: A trial sequential meta-analysis of randomized controlled trials",
+     "journal": "Critical Reviews in Food Science and Nutrition",
+     "year": "2022",
+     "date": "2022",
+     "url": "https://doi.org/10.1080/10408398.2022.2056574",
+     "study_type": "systematic review / meta-analysis",
+     "is_preprint": false,
+     "cited_by": 219,
+     "retraction_check": {
+      "status": "clean",
+      "via": "crossref",
+      "checked_at": "2026-12-26T01:20:00+02:00"
+     },
+     "rubric": {
+      "design_rank": 6,
+      "design_label": "systematic review / meta-analysis"
+     },
+     "label": "mixed",
+     "label_note_ar": "بتفرّق بين الحدوث والوفاة: مفيش فايدة على الحدوث، وفايدة على الوفاة.",
+     "quote_text_note_ar": null,
+     "quotes": [
+      {
+       "en": "Our updated meta-analysis suggested that vitamin D supplementation did not reduce total cancer incidence but significantly lowered total cancer mortality.",
+       "ar": "التحليل المجمّع المحدّث بيقول إن مكملات فيتامين د مقللتش حدوث السرطان بشكل عام، لكنها خفّضت الوفيات من السرطان بشكل دال.",
+       "label": "mixed"
+      },
+      {
+       "en": "In contrast, vitamin D supplementation significantly reduced total cancer mortality (risk ratio: 0.88, 95% CI: 0.8, 0.96; I2 = 0%).",
+       "ar": "في المقابل، مكملات فيتامين د خفّضت الوفيات من السرطان بشكل دال (نسبة الخطر ٠.٨٨).",
+       "label": "supports"
+      }
+     ],
+     "reviewed": true
+    },
+    {
+     "doi": "10.1097/md.0000000000021506",
+     "title": "Vitamin D supplement on prevention of fall and fracture: A Meta-analysis of Randomized Controlled Trials",
+     "journal": "Medicine",
+     "year": "2020",
+     "date": "2020",
+     "url": "https://doi.org/10.1097/md.0000000000021506",
+     "study_type": "systematic review / meta-analysis",
+     "is_preprint": false,
+     "cited_by": 117,
+     "retraction_check": {
+      "status": "clean",
+      "via": "crossref",
+      "checked_at": "2026-12-26T01:20:00+02:00"
+     },
+     "rubric": {
+      "design_rank": 6,
+      "design_label": "systematic review / meta-analysis"
+     },
+     "label": "mixed",
+     "label_note_ar": "فايدة على السقوط، ومفيش فايدة على الكسور.",
+     "quote_text_note_ar": null,
+     "quotes": [
+      {
+       "en": "Overall, vitamin D supplement demonstrated a significant effect on fall reduction, RR = 0.948 (95% CI 0.914-0.984; P = .004, I = 41.52).",
+       "ar": "بشكل عام، مكملات فيتامين د كان ليها تأثير دال على تقليل السقوط (نسبة الخطر ٠.٩٤٨).",
+       "label": "supports"
+      },
+      {
+       "en": "Regarding fracture outcome, vitamin D supplement failed to show fracture lowering benefit, RR = 0.949 (95% CI 0.846-1.064; P = .37, I = 37.92).",
+       "ar": "أما الكسور، المكملات مأظهرتش فايدة في تقليلها (نسبة الخطر ٠.٩٤٩، وغير دالة).",
+       "label": "contradicts"
+      }
+     ],
+     "reviewed": true
+    },
+    {
+     "doi": "10.1007/s10654-026-01438-7",
+     "title": "Effect of vitamin D supplementation on cardiovascular outcomes: randomized trials revisited",
+     "journal": "European Journal of Epidemiology",
+     "year": "2026",
+     "date": "2026",
+     "url": "https://doi.org/10.1007/s10654-026-01438-7",
+     "study_type": "research article",
+     "is_preprint": false,
+     "cited_by": 5,
+     "retraction_check": {
+      "status": "clean",
+      "via": "crossref",
+      "checked_at": "2026-12-26T01:20:00+02:00"
+     },
+     "rubric": {
+      "design_rank": 4,
+      "design_label": "research article"
+     },
+     "label": "mixed",
+     "label_note_ar": "بتفسر ليه التجارب طلعت سلبية، وبتسيب الباب مفتوح لناس ناقصهم فيتامين د.",
+     "quote_text_note_ar": null,
+     "quotes": [
+      {
+       "en": "The largely null findings observed in the trials may partly reflect that the trial populations were predominantly vitamin D-replete.",
+       "ar": "النتائج السلبية اللي ظهرت في التجارب ممكن تكون جزئيًا بسبب إن أغلب المشاركين كان عندهم فيتامين د كفاية.",
+       "label": "mixed"
+      }
+     ],
+     "reviewed": true
+    },
+    {
+     "doi": "10.1186/s40795-025-01060-y",
+     "title": "Effect of the vitamin D supplementation on clinical outcomes and inflammatory status in COVID-19 patients: an umbrella review",
+     "journal": "BMC Nutrition",
+     "year": "2025",
+     "date": "2025",
+     "url": "https://doi.org/10.1186/s40795-025-01060-y",
+     "study_type": "umbrella review",
+     "is_preprint": false,
+     "cited_by": 3,
+     "retraction_check": {
+      "status": "clean",
+      "via": "crossref",
+      "checked_at": "2026-12-26T01:20:00+02:00"
+     },
+     "rubric": {
+      "design_rank": 6,
+      "design_label": "umbrella review"
+     },
+     "label": "mixed",
+     "label_note_ar": null,
+     "quote_text_note_ar": null,
+     "quotes": [
+      {
+       "en": "However, variations in study design, dosage regimens, and baseline vitamin D status limit the generalizability of results.",
+       "ar": "لكن اختلاف تصميم الدراسات والجرعات ومستوى فيتامين د في البداية بيحد من إمكانية تعميم النتائج.",
+       "label": "mixed"
+      }
+     ],
+     "reviewed": true
+    },
+    {
+     "doi": "10.3390/nu14020303",
+     "title": "Critical Appraisal of Large Vitamin D Randomized Controlled Trials",
+     "journal": "Nutrients",
+     "year": "2022",
+     "date": "2022",
+     "url": "https://doi.org/10.3390/nu14020303",
+     "study_type": "review",
+     "is_preprint": false,
+     "cited_by": 144,
+     "retraction_check": {
+      "status": "clean",
+      "via": "crossref",
+      "checked_at": "2026-12-26T01:20:00+02:00"
+     },
+     "rubric": {
+      "design_rank": 3,
+      "design_label": "review"
+     },
+     "label": "no_position",
+     "label_note_ar": "بتتكلم عن الأمان مش عن الفايدة، فمالهاش موقف من السؤال.",
+     "quote_text_note_ar": null,
+     "quotes": [
+      {
+       "en": "Importantly, data from RCTs with relatively high doses of vitamin D supplementation did, by the vast majority, not show significant safety issues, except for trials in critically or severely ill patients or in those using very high intermittent vitamin D doses.",
+       "ar": "المهم إن بيانات التجارب بجرعات عالية نسبيًا، في أغلبها، مأظهرتش مشاكل أمان دالة، ما عدا تجارب المرضى في حالة حرجة أو اللي بياخدوا جرعات متقطعة عالية جدًا.",
+       "label": "no_position"
+      }
+     ],
+     "reviewed": true
+    }
+   ]
+  }
+ },
+ "review_log": {
+  "reviewed_at": "2026-12-26T01:20:00+02:00",
+  "reviewed_by": "agent",
+  "method": "قريت كل اقتباس مرة واحدة وحددت الموقف، والاقتباس متأكد إنه حرفي.",
+  "items_total": 7,
+  "items_labeled": 7
+ },
+ "build": {
+  "pipeline": "pipeline.py v0.2",
+  "gates": [
+   "abstract>=300",
+   "doi",
+   "date",
+   "topical relevance",
+   "quote about the claim entities",
+   "crossref retraction check",
+   "verbatim substring"
+  ]
+ }
+}

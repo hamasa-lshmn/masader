@@ -1,0 +1,307 @@
+{
+ "schema_version": "0.1",
+ "claim_id": "coffee",
+ "claim_ar": "القهوة مضرة للقلب",
+ "claim_checkable": true,
+ "claim_note_ar": "السؤال اللي بنجاوب عليه: هل شرب القهوة بيزود خطر أمراض القلب والأوعية؟",
+ "narrowed_questions": [
+  {
+   "id": "sq1-cvd",
+   "question_ar": "هل شرب القهوة بيزود خطر أمراض القلب والأوعية؟",
+   "question_en": "Is coffee consumption associated with cardiovascular disease risk?"
+  }
+ ],
+ "labels": {
+  "supports": {
+   "ar": "يدعم",
+   "def_ar": "المصدر بيقول الموقف ده صريح"
+  },
+  "contradicts": {
+   "ar": "يعارض",
+   "def_ar": "المصدر بيقول العكس صريح"
+  },
+  "mixed": {
+   "ar": "مختلط",
+   "def_ar": "بيأيد جزء وبيعترض على جزء، أو بيدي نتيجة مش حاسمة"
+  },
+  "no_position": {
+   "ar": "مالوش موقف",
+   "def_ar": "المصدر بيتكلم في حاجة تانية خالص"
+  },
+  "assumes": {
+   "ar": "بيفترضه",
+   "def_ar": "المصدر بيعتبر الحاجة دي مسلّمة من غير ما يناقشها"
+  }
+ },
+ "subquestions": {
+  "sq1-cvd": {
+   "coverage": {
+    "sources_found": 105,
+    "sources_reviewed": 7,
+    "positions": {
+     "supports": 0,
+     "contradicts": 2,
+     "mixed": 2,
+     "no_position": 3,
+     "assumes": 0
+    },
+    "opposition_state": "mostly_no_harm",
+    "opposition_note_ar": "أغلب الدراسات الكبيرة مابتلاقيش إن القهوة بتزود أمراض القلب، وبعضها بيلاقي علاقة عكسية. المراجعة الأحدث (٢٠٢٦) بتلاقي إشارة خطر في الجلطة القلبية عند الاستهلاك العالي، وفي نفس الوقت فايدة على السكتة واضطراب النظم.",
+    "assumes_note_ar": null,
+    "quote_positions": {
+     "supports": 1,
+     "contradicts": 3,
+     "mixed": 1,
+     "no_position": 3,
+     "assumes": 0
+    },
+    "counting_note_ar": "العدّ بيتحسب مرتين: مرة لكل مصدر حسب موقفه العام، ومرة لكل اقتباس، لأن مصدر واحد ممكن يحمل اقتباسين في اتجاهين."
+   },
+   "sources": [
+    {
+     "doi": "10.1161/circulationaha.113.005925",
+     "title": "Long-Term Coffee Consumption and Risk of Cardiovascular Disease: A Systematic Review and a Dose-Response Meta-Analysis of Prospective Cohort Studies",
+     "journal": "Circulation",
+     "year": "2013",
+     "date": "2013",
+     "url": "https://doi.org/10.1161/circulationaha.113.005925",
+     "study_type": "review",
+     "is_preprint": false,
+     "cited_by": 658,
+     "retraction_check": {
+      "status": "clean",
+      "via": "crossref",
+      "checked_at": "2026-12-26T01:20:00+02:00"
+     },
+     "rubric": {
+      "design_rank": 6,
+      "design_label": "systematic review / meta-analysis"
+     },
+     "label": "contradicts",
+     "label_note_ar": "أشهر مراجعة في الموضوع، وأكثر واحدة اتقتبست (٦٥٨ مرة)، وبتقول عكس الفكرة الشائعة.",
+     "quote_text_note_ar": null,
+     "quotes": [
+      {
+       "en": "Moderate coffee consumption was inversely significantly associated with CVD risk, with the lowest CVD risk at 3 to 5 cups per day, and heavy coffee consumption was not associated with elevated CVD risk.",
+       "ar": "شرب القهوة بشكل معتدل كان مرتبط بعلاقة عكسية ودالة بخطر أمراض القلب، وأقل خطر كان عند ٣–٥ فناجين في اليوم، والشرب الكتير مكنش مرتبط بزيادة الخطر.",
+       "label": "contradicts"
+      }
+     ],
+     "reviewed": true
+    },
+    {
+     "doi": "10.1186/s12872-026-05693-0",
+     "title": "Coffee, caffeine, and cardiovascular health: navigating risks and benefits-an updated systematic review and meta-analysis",
+     "journal": "BMC Cardiovascular Disorders",
+     "year": "2026",
+     "date": "2026",
+     "url": "https://doi.org/10.1186/s12872-026-05693-0",
+     "study_type": "systematic review / meta-analysis",
+     "is_preprint": false,
+     "cited_by": 0,
+     "retraction_check": {
+      "status": "clean",
+      "via": "crossref",
+      "checked_at": "2026-12-26T01:20:00+02:00"
+     },
+     "rubric": {
+      "design_rank": 6,
+      "design_label": "systematic review / meta-analysis"
+     },
+     "label": "mixed",
+     "label_note_ar": "المراجعة الأحدث، وبتلاقي الاتجاهين مع بعض: خطر أعلى للجلطة مع فايدة على السكتة واضطراب النظم.",
+     "quote_text_note_ar": "الملخص الأصلي فيه جزء مقطوع عند كلمة p، والاقتباس مكتوب زي ما هو بالحرف.",
+     "quotes": [
+      {
+       "en": "In contrast, the pooled results showed a significant positive association between higher coffee consumption and the risk of developing MI (OR: 1.48; p Conclusion Higher coffee intake might increase the risk of MI, but can also offer protective effects against stroke and cardiac arrhythmias.",
+       "ar": "في المقابل، النتائج المجمّعة أظهرت علاقة طردية دالة بين زيادة شرب القهوة وخطر الجلطة القلبية (نسبة الأرجحية ١.٤٨)، وفي نفس الوقت ممكن يكون ليها تأثير وقائي على السكتة واضطراب نظم القلب.",
+       "label": "supports"
+      },
+      {
+       "en": "Moreover, higher caffeine intake can reduce the risk of CVD mortality in hypertensive patients.",
+       "ar": "كمان، زيادة تناول الكافيين ممكن تقلل خطر الوفاة من أمراض القلب عند مرضى ضغط الدم المرتفع.",
+       "label": "contradicts"
+      }
+     ],
+     "reviewed": true
+    },
+    {
+     "doi": "10.1002/fsn3.72700",
+     "title": "The Association Between Habitual Coffee Consumption and the Risk of Sarcopenia and Frailty in Middle-Aged and Older Adults: A Systematic Review and Meta-Analysis",
+     "journal": "Food Science & Nutrition",
+     "year": "2026",
+     "date": "2026",
+     "url": "https://doi.org/10.1002/fsn3.72700",
+     "study_type": "systematic review / meta-analysis",
+     "is_preprint": false,
+     "cited_by": 0,
+     "retraction_check": {
+      "status": "clean",
+      "via": "crossref",
+      "checked_at": "2026-12-26T01:20:00+02:00"
+     },
+     "rubric": {
+      "design_rank": 6,
+      "design_label": "systematic review / meta-analysis"
+     },
+     "label": "no_position",
+     "label_note_ar": "بتتكلم عن الوهن والعضلات، مش عن القلب، فمالهاش موقف من السؤال ده.",
+     "quote_text_note_ar": null,
+     "quotes": [
+      {
+       "en": "Across 11 observational studies, linear dose-response analysis showed that each 100 mL/day in coffee intake was associated with reduced risks of frailty (OR = 0.93, 95% CI: 0.90-0.96), sarcopenia (OR = 0.91, 95% CI: 0.86-0.96), and low handgrip strength (OR = 0.97, 95% CI: 0.95-0.98).",
+       "ar": "في ١١ دراسة رصدية، كل ١٠٠ مل زيادة في شرب القهوة يوميًا كان مرتبط بانخفاض خطر الوهن (٠.٩٣) وضعف العضلات (٠.٩١) وقوة القبضة (٠.٩٧).",
+       "label": "no_position"
+      }
+     ],
+     "reviewed": true
+    },
+    {
+     "doi": "10.1002/hsr2.72580",
+     "title": "Association Between Coffee and Caffeine Intake and Risk of Breast Cancer: A Systematic Review and Meta-Analysis of Cohort Studies",
+     "journal": "Health Science Reports",
+     "year": "2026",
+     "date": "2026",
+     "url": "https://doi.org/10.1002/hsr2.72580",
+     "study_type": "systematic review / meta-analysis",
+     "is_preprint": false,
+     "cited_by": 1,
+     "retraction_check": {
+      "status": "clean",
+      "via": "crossref",
+      "checked_at": "2026-12-26T01:20:00+02:00"
+     },
+     "rubric": {
+      "design_rank": 6,
+      "design_label": "systematic review / meta-analysis"
+     },
+     "label": "no_position",
+     "label_note_ar": "نتيجة على سرطان الثدي، مش على القلب.",
+     "quote_text_note_ar": null,
+     "quotes": [
+      {
+       "en": "Conclusion This meta-analysis indicates that while caffeine and decaffeinated coffee intake are not significantly associated with breast cancer risk, regular coffee consumption may offer a modest inverse association, especially among postmenopausal women.",
+       "ar": "التحليل المجمّع بيقول إن الكافيين والقهوة منزوعة الكافيين مش مرتبطين بزيادة خطر سرطان الثدي، والقهوة العادية ممكن يكون ليها علاقة عكسية بسيطة، خصوصًا عند النساء بعد سن اليأس.",
+       "label": "no_position"
+      }
+     ],
+     "reviewed": true
+    },
+    {
+     "doi": "10.3390/nu18234049",
+     "title": "Caffeine and the Human Sympathoadrenal System: Effects on Epinephrine and Norepinephrine",
+     "journal": "Nutrients",
+     "year": "2026",
+     "date": "2026",
+     "url": "https://doi.org/10.3390/nu18234049",
+     "study_type": "review",
+     "is_preprint": false,
+     "cited_by": 0,
+     "retraction_check": {
+      "status": "clean",
+      "via": "crossref",
+      "checked_at": "2026-12-26T01:20:00+02:00"
+     },
+     "rubric": {
+      "design_rank": 3,
+      "design_label": "review"
+     },
+     "label": "no_position",
+     "label_note_ar": "بيدي آلية ممكنة (زيادة الأدرينالين) من غير ما يقيس نتيجة على القلب نفسه.",
+     "quote_text_note_ar": null,
+     "quotes": [
+      {
+       "en": "Acute caffeine administration produced a substantially more consistent increase in epinephrine than in norepinephrine.",
+       "ar": "الكافيين بجرعة واحدة بزود الأدرينالين بشكل ثابت أكتر من النورأدرينالين.",
+       "label": "no_position"
+      }
+     ],
+     "reviewed": true
+    },
+    {
+     "doi": "10.1161/jaha.126.052262",
+     "title": "Habitual Coffee Consumption, Genetic Susceptibility, and Incident Stroke: A Prospective Cohort Study in the UK Biobank.",
+     "journal": "Journal of the American Heart Association",
+     "year": "2026",
+     "date": "2026-11-18",
+     "url": "https://doi.org/10.1161/jaha.126.052262",
+     "study_type": [
+      "Journal Article"
+     ],
+     "is_preprint": false,
+     "cited_by": 0,
+     "retraction_check": {
+      "status": "clean",
+      "via": "crossref",
+      "checked_at": "2026-12-26T01:22:00+02:00"
+     },
+     "rubric": {
+      "design_rank": 4,
+      "design_label": "prospective cohort"
+     },
+     "label": "contradicts",
+     "label_note_ar": "دراسة كبيرة على السكتة: القهوة المعتادة المعتدلة مرتبطة بخطر أقل.",
+     "quotes": [
+      {
+       "en": "Moderate habitual coffee consumption was associated with lower incident stroke risk, with the lowest observed risk at ∼2 to 3 cups/d.",
+       "ar": "شرب القهوة المعتدل بانتظام كان مرتبط بخطر أقل للسكتة الدماغية، وأقل خطر اتلاحظ عند حوالي ٢–٣ فناجين في اليوم.",
+       "label": "contradicts"
+      }
+     ],
+     "reviewed": true
+    },
+    {
+     "doi": "10.1007/s00394-026-04023-6",
+     "title": "Associations of unsweetened and sweetened coffee and tea consumption with incident cardiovascular disease: a large prospective cohort study.",
+     "journal": "European journal of nutrition",
+     "year": "2026",
+     "date": "2026-06-29",
+     "url": "https://doi.org/10.1007/s00394-026-04023-6",
+     "study_type": [
+      "Journal Article"
+     ],
+     "is_preprint": false,
+     "cited_by": 0,
+     "retraction_check": {
+      "status": "clean",
+      "via": "crossref",
+      "checked_at": "2026-12-26T01:22:00+02:00"
+     },
+     "rubric": {
+      "design_rank": 4,
+      "design_label": "prospective cohort"
+     },
+     "label": "mixed",
+     "label_note_ar": "الفرق مش في القهوة نفسها، في السكر اللي معاها.",
+     "quotes": [
+      {
+       "en": "Conclusions Moderate intakes of unsweetened coffee and tea were each associated with a lower risk of incident CVD, whereas sweetened types did not show protective associations.",
+       "ar": "الخلاصة: الشرب المعتدل من القهوة والشاي من غير سكر كان مرتبط بخطر أقل لأمراض القلب، أما الأنواع المسكرة مأظهرتش نفس الحماية.",
+       "label": "mixed"
+      }
+     ],
+     "reviewed": true
+    }
+   ]
+  }
+ },
+ "review_log": {
+  "reviewed_at": "2026-12-26T01:20:00+02:00",
+  "reviewed_by": "agent",
+  "method": "قريت كل اقتباس مرة واحدة وحددت الموقف، والاقتباس متأكد إنه حرفي.",
+  "items_total": 7,
+  "items_labeled": 7
+ },
+ "build": {
+  "pipeline": "pipeline.py v0.2",
+  "gates": [
+   "abstract>=300",
+   "doi",
+   "date",
+   "topical relevance",
+   "quote about the claim entities",
+   "crossref retraction check",
+   "verbatim substring"
+  ]
+ }
+}

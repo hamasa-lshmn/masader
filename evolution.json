@@ -1,0 +1,403 @@
+{
+ "schema_version": "0.1",
+ "claim_id": "evolution",
+ "claim_ar": "ناس بيقولو التطور أساس الإنسان",
+ "claim_checkable": false,
+ "claim_note_ar": "الجملة دي مش سؤال ينفع نتحقق منه زي ما هي، فالتطبيق بيسأل سؤالين أضيق بدل ما يدّي رأي.",
+ "narrowed_questions": [
+  {
+   "id": "sq1-common-ancestor",
+   "question_ar": "هل البشر والشمبانزي ليهم سلف مشترك؟",
+   "question_en": "Do humans and chimpanzees share a common ancestor?"
+  },
+  {
+   "id": "sq2-divergence-time",
+   "question_ar": "الانفصال بين سلالة الإنسان والشمبانزي كان امتى؟",
+   "question_en": "When did the human and chimpanzee lineages split?"
+  }
+ ],
+ "labels": {
+  "supports": {
+   "ar": "يدعم",
+   "def_ar": "المصدر بيقول الموقف ده صريح"
+  },
+  "contradicts": {
+   "ar": "يعارض",
+   "def_ar": "المصدر بيقول العكس صريح"
+  },
+  "mixed": {
+   "ar": "مختلط",
+   "def_ar": "بيأيد جزء وبيعترض على جزء، أو بيدي نتيجة مش حاسمة"
+  },
+  "no_position": {
+   "ar": "مالوش موقف",
+   "def_ar": "المصدر بيتكلم في حاجة تانية خالص"
+  },
+  "assumes": {
+   "ar": "بيفترضه",
+   "def_ar": "المصدر بيعتبر الحاجة دي مسلّمة من غير ما يناقشها"
+  }
+ },
+ "subquestions": {
+  "sq1-common-ancestor": {
+   "coverage": {
+    "sources_found": 137,
+    "sources_reviewed": 5,
+    "positions": {
+     "supports": 0,
+     "contradicts": 0,
+     "mixed": 1,
+     "no_position": 2,
+     "assumes": 2
+    },
+    "opposition_state": "none_found_in_peer_review",
+    "opposition_note_ar": "دوّرنا في ٥ استعلامات على أي بحث محكّم بيرفض الفكرة، ومفيش ولا واحد طلع. اللي طلع بحث واحد على Zenodo (مش محكّم) وبينتقد الإطار التفسيري مش أصل الفكرة.",
+    "assumes_note_ar": "أغلب الأبحاث مابتجادلش السؤال ده أصلاً، بتفترضه وتبني عليه. ده نفسه نتيجة: الإجماع مش مدوّن كجدال.",
+    "quote_positions": {
+     "supports": 0,
+     "contradicts": 0,
+     "mixed": 1,
+     "no_position": 2,
+     "assumes": 2
+    },
+    "counting_note_ar": "العدّ بيتحسب مرتين: مرة لكل مصدر حسب موقفه العام، ومرة لكل اقتباس، لأن مصدر واحد ممكن يحمل اقتباسين في اتجاهين."
+   },
+   "sources": [
+    {
+     "doi": "10.1017/ext.2026.10018",
+     "title": "Parsimony, homology and the continuity of stone tool use in the hominin clade.",
+     "journal": "Cambridge Prisms: Extinction",
+     "year": "2026",
+     "date": "2026",
+     "url": "https://doi.org/10.1017/ext.2026.10018",
+     "study_type": "research article",
+     "is_preprint": false,
+     "cited_by": 0,
+     "retraction_check": {
+      "status": "clean",
+      "via": "crossref",
+      "checked_at": "2026-12-26T01:15:00+02:00"
+     },
+     "rubric": {
+      "design_rank": 4,
+      "design_label": "research article"
+     },
+     "label": "assumes",
+     "label_note_ar": "بيتكلم عن الأدوات الحجرية، وبيفترض وجود السلف المشترك ومن تاريخه كمان.",
+     "quotes": [
+      {
+       "en": "Whether the last common ancestor (LCA) of Homo and Pan ( ca. 6-7 Ma) used stone tools is a foundational question in palaeoanthropology.",
+       "ar": "السؤال إذا كان آخر سلف مشترك بين جنس الإنسان (Homo) والشمبانزي (Pan)، حوالي ٦–٧ مليون سنة، كان بيستخدم أدوات حجرية، ده سؤال أساسي في علم الإنسان القديم.",
+       "label": "assumes"
+      }
+     ],
+     "reviewed": true
+    },
+    {
+     "doi": "10.1126/science.abn6919",
+     "title": "Phylogenomic analyses provide insights into primate evolution",
+     "journal": "Science",
+     "year": "2023",
+     "date": "2023",
+     "url": "https://doi.org/10.1126/science.abn6919",
+     "study_type": "review",
+     "is_preprint": false,
+     "cited_by": 209,
+     "retraction_check": {
+      "status": "clean",
+      "via": "crossref",
+      "checked_at": "2026-12-26T01:15:00+02:00"
+     },
+     "rubric": {
+      "design_rank": 3,
+      "design_label": "review"
+     },
+     "label": "assumes",
+     "label_note_ar": "مراجعة كبيرة في Science بتبني على شجرة قرابة بين الرئيسيات من غير ما تناقش أصلها.",
+     "quotes": [
+      {
+       "en": "Comparative analysis of primate genomes within a phylogenetic context is essential for understanding the evolution of human genetic architecture and primate diversity.",
+       "ar": "تحليل جينومات الرئيسيات في إطار شجرة تطورية ضروري لفهم تطور التركيب الجيني للإنسان وتنوع الرئيسيات.",
+       "label": "assumes"
+      }
+     ],
+     "reviewed": true
+    },
+    {
+     "doi": "10.5281/zenodo.18176604",
+     "title": "A Critical Scientific Evaluation of the Theory of Human Evolution: Evidence, Controversies, and Limitations",
+     "journal": "Zenodo (preprint)",
+     "year": "2026",
+     "date": "2026",
+     "url": "https://doi.org/10.5281/zenodo.18176604",
+     "study_type": "preprint",
+     "is_preprint": true,
+     "cited_by": 0,
+     "retraction_check": {
+      "status": "clean",
+      "via": "crossref",
+      "checked_at": "2026-12-26T01:15:00+02:00"
+     },
+     "rubric": {
+      "design_rank": 1,
+      "design_label": "preprint (not peer reviewed)"
+     },
+     "label": "mixed",
+     "label_note_ar": "أقرب حاجة للمعارضة: ورقة على Zenodo مش محكّمة، وبتسلّم بالاستمرارية البيولوجية وبتنقد التفسير.",
+     "quotes": [
+      {
+       "en": "The paper argues that while the evidence for biological continuity between humans and other primates is substantial, the explanatory sufficiency of Darwinian and neo-Darwinian frameworks for Homo sapiens remains open to critical scientific scrutiny.",
+       "ar": "الورقة بتقول إن الأدلة على الاستمرارية البيولوجية بين الإنسان والرئيسيات التانية كبيرة، لكن كفاية الإطار الدارويني في تفسير الإنسان لسه قابلة للنقد العلمي.",
+       "label": "mixed"
+      }
+     ],
+     "reviewed": true
+    },
+    {
+     "doi": "10.20935/acadbiol8310",
+     "title": "A hypothesis of ape and human evolution based on comparative biology and plate tectonics",
+     "journal": "Academia Biology",
+     "year": "2026",
+     "date": "2026",
+     "url": "https://doi.org/10.20935/acadbiol8310",
+     "study_type": "research article",
+     "is_preprint": false,
+     "cited_by": 0,
+     "retraction_check": {
+      "status": "clean",
+      "via": "crossref",
+      "checked_at": "2026-12-26T01:15:00+02:00"
+     },
+     "rubric": {
+      "design_rank": 4,
+      "design_label": "research article"
+     },
+     "label": "no_position",
+     "label_note_ar": "بيعارض سيناريو مكان وزمان القيام على رجلين، مش أصل الفكرة إن في سلف مشترك.",
+     "quotes": [
+      {
+       "en": "The prevailing view, that hominins became upright bipeds after moving from tropical forests (the current habitat of Pan and Gorilla) to open savannas in East Africa—where they chased large mammals—is contradicted, however, by fossil, paleo-ecological, and comparative biological and physiological evidence.",
+       "ar": "الرأي السائد إن أسلاف الإنسان قاموا على رجلين بعد ما انتقلوا من الغابات الاستوائية (بيت الشمبانزي والغوريلا دلوقتي) لسهول شرق أفريقيا المفتوحة، وهناك كانوا بيطاردوا الثدييات الكبيرة، بيعارضه الدليل الحفري والبيئي القديم والمقارن.",
+       "label": "no_position"
+      }
+     ],
+     "reviewed": true
+    },
+    {
+     "doi": "10.1002/ajpa.70344",
+     "title": "Clades, Grades, and the Genus Problem: A Case for Revising Hominin Taxonomy",
+     "journal": "American Journal of Biological Anthropology",
+     "year": "2026",
+     "date": "2026",
+     "url": "https://doi.org/10.1002/ajpa.70344",
+     "study_type": "review",
+     "is_preprint": false,
+     "cited_by": 0,
+     "retraction_check": {
+      "status": "clean",
+      "via": "crossref",
+      "checked_at": "2026-12-26T01:15:00+02:00"
+     },
+     "rubric": {
+      "design_rank": 3,
+      "design_label": "review"
+     },
+     "label": "no_position",
+     "label_note_ar": "عن التصنيف والأسماء، مش عن وجود السلف المشترك.",
+     "quotes": [
+      {
+       "en": "Here, I outline these inconsistencies and broader challenges in hominin taxonomy and propose a potential solution.",
+       "ar": "هنا بعرض التناقضات دي والتحديات الأوسع في تصنيف أشباه البشر، وبقترح حل ممكن.",
+       "label": "no_position"
+      }
+     ],
+     "reviewed": true
+    }
+   ]
+  },
+  "sq2-divergence-time": {
+   "coverage": {
+    "sources_found": 98,
+    "sources_reviewed": 4,
+    "positions": {
+     "supports": 2,
+     "contradicts": 0,
+     "mixed": 2,
+     "no_position": 0,
+     "assumes": 0
+    },
+    "opposition_state": "no_single_answer",
+    "opposition_note_ar": "مفيش إجماع على تاريخ واحد: التقديرات المنشورة بين ١٩٦٧ و٢٠٢٣ بتتراوح من ١.٣ مليون لـ١٠.٩٥ مليون سنة، والمراجعة اللي جمعت ٢٠٢ تقدير بتطلع نتيجة مجمّعة ٧.٢٨–٨.٦٩ مليون سنة.",
+    "assumes_note_ar": null,
+    "quote_positions": {
+     "supports": 3,
+     "contradicts": 0,
+     "mixed": 4,
+     "no_position": 0,
+     "assumes": 0
+    },
+    "counting_note_ar": "العدّ بيتحسب مرتين: مرة لكل مصدر حسب موقفه العام، ومرة لكل اقتباس، لأن مصدر واحد ممكن يحمل اقتباسين في اتجاهين."
+   },
+   "sources": [
+    {
+     "doi": "10.1007/s10329-026-01269-w",
+     "title": "Parting ways: Pan-Homo divergence revisited.",
+     "journal": "Primates",
+     "year": "2026",
+     "date": "2026",
+     "url": "https://doi.org/10.1007/s10329-026-01269-w",
+     "study_type": "review",
+     "is_preprint": false,
+     "cited_by": 2,
+     "retraction_check": {
+      "status": "clean",
+      "via": "crossref",
+      "checked_at": "2026-12-26T01:15:00+02:00"
+     },
+     "rubric": {
+      "design_rank": 3,
+      "design_label": "review"
+     },
+     "label": "mixed",
+     "label_note_ar": "أقوى مصدر في السؤال ده: مراجعة بتحسب ٢٠٢ تقدير وتطلع نتيجة مجمّعة، وبتوضح إن التقديرات نفسها بتتغير مع الوقت.",
+     "quotes": [
+      {
+       "en": "We compiled 202 divergence estimates and defined three distinct thresholds based on fossil evidence at 4.4 Ma (Australopithecus anamensis and Ardipithecus ramidus), 6.2 Ma (Orrorin tugenensis and Ardipithecus kadabba), and 7.2 Ma (Sahelanthropus tchadensis).",
+       "ar": "جمّعنا ٢٠٢ تقدير لتاريخ الانفصال، وحدّدنا تلات حدود بناءً على الدليل الحفري عند ٤.٤ مليون سنة و٦.٢ مليون سنة و٧.٢ مليون سنة.",
+       "label": "mixed"
+      },
+      {
+       "en": "A Bayesian meta-analysis of genomic estimates filtered by our most consensual threshold (i.e., assuming Australopithecus belongs to Hominini) indicates that the split must have occurred early in the late Miocene, most likely before 7 Ma (~ 99.5% posterior probability) with a pooled effect of 8.69-7.28 Ma.",
+       "ar": "تحليل بايزي مجمّع للتقديرات الجينية، بعد فلترتها بأكتر حد متفق عليه، بيقول إن الانفصال حصل في أول العصر الميوسيني المتأخر، الأرجح قبل ٧ مليون سنة (باحتمال ٩٩.٥٪)، والنتيجة المجمّعة ٧.٢٨–٨.٦٩ مليون سنة.",
+       "label": "supports"
+      },
+      {
+       "en": "We use a quadratic regression to demonstrate that estimates have been slowly shifting from ~ 6 Ma to ~ 8.5 Ma over the past 56 years.",
+       "ar": "بانحدار تربيعي بنبيّن إن التقديرات اتحركت بهدوء من حوالي ٦ مليون لـ٨.٥ مليون سنة على مدى ٥٦ سنة.",
+       "label": "mixed"
+      }
+     ],
+     "reviewed": true
+    },
+    {
+     "doi": "10.1093/genetics/iyag271",
+     "title": "Deep coalescent history of the hominin lineage.",
+     "journal": "Genetics",
+     "year": "2026",
+     "date": "2026",
+     "url": "https://doi.org/10.1093/genetics/iyag271",
+     "study_type": "research article",
+     "is_preprint": false,
+     "cited_by": 4,
+     "retraction_check": {
+      "status": "clean",
+      "via": "crossref",
+      "checked_at": "2026-12-26T01:15:00+02:00"
+     },
+     "rubric": {
+      "design_rank": 4,
+      "design_label": "research article"
+     },
+     "label": "mixed",
+     "label_note_ar": "بيدي تقدير، وفي نفس الوقت بيشكك في فكرة الانفصال النظيف، فاتحسب مختلط.",
+     "quotes": [
+      {
+       "en": "Here, using new high-quality telomere-to-telomere genome assemblies, we extend the scope of such inference and reanalyze an ancient peak in human effective population size around 3-6 million years ago, showing that coalescent-based inference can reach much further into the past than previously thought.",
+       "ar": "هنا، باستخدام تجميعات جينوم كاملة عالية الجودة، وسّعنا نطاق الاستدلال وحللنا من جديد قمة قديمة في حجم التجمع البشري الفعّال حوالي ٣–٦ مليون سنة، وده بيوضح إن الطريقة دي توصل لأبعد من اللي كان متصور.",
+       "label": "supports"
+      },
+      {
+       "en": "It is known that such peaks can arise from ancestral genetic structure, and consequently we suggest that a parsimonious explanation for the contemporaneous peaks in humans, chimpanzees and bonobos would be a period of complex speciation before final separation of Homo from Pan, in contrast to a scenario where these lineages diverge cleanly from a panmictic common ancestor.",
+       "ar": "معروف إن القمم دي ممكن تنتج عن بنية جينية قديمة، وعلشان كده بنقترح إن التفسير الأبسط للقمم المتزامنة في الإنسان والشمبانزي والبونوبو هو فترة انفصال معقّد قبل الانفصال النهائي، بدل سيناريو انفصال نظيف من سلف واحد مختلط.",
+       "label": "mixed"
+      }
+     ],
+     "reviewed": true
+    },
+    {
+     "doi": "10.1016/j.gde.2026.102567",
+     "title": "Two blind spots in the demographic inference of human origins from genomic data.",
+     "journal": "Current Opinion in Genetics & Development",
+     "year": "2026",
+     "date": "2026",
+     "url": "https://doi.org/10.1016/j.gde.2026.102567",
+     "study_type": "review",
+     "is_preprint": false,
+     "cited_by": 0,
+     "retraction_check": {
+      "status": "clean",
+      "via": "crossref",
+      "checked_at": "2026-12-26T01:15:00+02:00"
+     },
+     "rubric": {
+      "design_rank": 3,
+      "design_label": "review"
+     },
+     "label": "mixed",
+     "label_note_ar": null,
+     "quotes": [
+      {
+       "en": "Ancient DNA and new inference methods have transformed the study of human origins, but the inferred histories often disagree.",
+       "ar": "الحمض النووي القديم وطرق الاستدلال الجديدة غيّرت دراسة أصول الإنسان، لكن التواريخ اللي بنستنتجها كتير بتتعارض مع بعضها.",
+       "label": "mixed"
+      }
+     ],
+     "reviewed": true
+    },
+    {
+     "doi": "10.1017/ext.2026.10018",
+     "title": "Parsimony, homology and the continuity of stone tool use in the hominin clade.",
+     "journal": "Cambridge Prisms: Extinction",
+     "year": "2026",
+     "date": "2026",
+     "url": "https://doi.org/10.1017/ext.2026.10018",
+     "study_type": "research article",
+     "is_preprint": false,
+     "cited_by": 0,
+     "retraction_check": {
+      "status": "clean",
+      "via": "crossref",
+      "checked_at": "2026-12-26T01:15:00+02:00"
+     },
+     "rubric": {
+      "design_rank": 4,
+      "design_label": "research article"
+     },
+     "label": "supports",
+     "label_note_ar": "بياخد تاريخ ٦–٧ مليون سنة كمرجع، وده أقدم من النتيجة المجمّعة في المراجعة اللي فوق.",
+     "quotes": [
+      {
+       "en": "Whether the last common ancestor (LCA) of Homo and Pan ( ca. 6-7 Ma) used stone tools is a foundational question in palaeoanthropology.",
+       "ar": "السؤال إذا كان آخر سلف مشترك بين الإنسان والشمبانزي، حوالي ٦–٧ مليون سنة، بيستخدم أدوات حجرية، سؤال أساسي في علم الإنسان القديم.",
+       "label": "supports"
+      }
+     ],
+     "reviewed": true
+    }
+   ]
+  }
+ },
+ "review_log": {
+  "reviewed_at": "2026-12-26T01:15:00+02:00",
+  "reviewed_by": "agent",
+  "method": "قريت كل اقتباس مرة واحدة وحددت الموقف، والاقتباس نفسه متأكد إنه حرفي من الملخص.",
+  "items_total": 9,
+  "items_labeled": 9,
+  "test_caught": "أول تشغيل للاختبار كشف اقتباس كنت أنا نفسي قصّيته باليد (شلت جملة بين شرطتين). رجّعته حرفي زي ما طلع من الملخص."
+ },
+ "build": {
+  "pipeline": "pipeline.py v0.1",
+  "sources_apis": [
+   "europepmc",
+   "openalex"
+  ],
+  "gates": [
+   "abstract>=300 chars",
+   "doi present",
+   "date present",
+   "topical relevance",
+   "crossref resolution + retraction/expression-of-concern",
+   "verbatim quote substring match"
+  ]
+ }
+}
