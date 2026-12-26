@@ -1,0 +1,681 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter/material.dart';
+
+const Color lPaper = Color(0xFFF6F3EC);
+const Color lCard = Color(0xFFEFEADF);
+const Color lInk = Color(0xFF17140F);
+const Color lMuted = Color(0xFF6B6355);
+const Color lHair = Color(0xFFD9D2C2);
+const Color lConflict = Color(0xFFA3351F);
+const Color lCalm = Color(0xFF3F5B45);
+
+String arNum(int n, bool ar) {
+  const digits = '٠١٢٣٤٥٦٧٨٩';
+  final s = n.toString();
+  if (!ar) return s;
+  final b = StringBuffer();
+  for (final ch in s.split('')) {
+    final d = int.tryParse(ch);
+    b.write(d == null ? ch : digits[d]);
+  }
+  return b.toString();
+}
+
+String cleanText(String raw) {
+  var t = raw.replaceAll(RegExp(r'<[^>]+>'), ' ');
+  t = t.replaceAll('&amp;', '&').replaceAll('&lt;', '<').replaceAll('&gt;', '>');
+  t = t.replaceAll('\u00ad', '');
+  return t.replaceAll(RegExp(r'\s+'), ' ').trim();
+}
+
+List<String> splitSentences(String text) {
+  final out = <String>[];
+  var start = 0;
+  for (var i = 0; i < text.length - 1; i++) {
+    final ch = text[i];
+    if ((ch == '.' || ch == '!' || ch == '?') && text[i + 1] == ' ') {
+      final piece = text.substring(start, i + 1).trim();
+      if (piece.isNotEmpty) out.add(piece);
+      start = i + 2;
+    }
+  }
+  final tail = text.substring(start).trim();
+  if (tail.isNotEmpty) out.add(tail);
+  return out;
+}
+
+class LiveSource {
+  final String title;
+  final String journal;
+  final String year;
+  final String doi;
+  final String quote;
+  final bool isReview;
+  final bool isPreprint;
+  final String retractionNote;
+  LiveSource(this.title, this.journal, this.year, this.doi, this.quote,
+      this.isReview, this.isPreprint, this.retractionNote);
+}
+
+class LiveGap {
+  final int kept;
+  final int droppedNoAbstract;
+  final int droppedDoi;
+  final int droppedRetracted;
+  final int reviews;
+  LiveGap(this.kept, this.droppedNoAbstract, this.droppedDoi,
+      this.droppedRetracted, this.reviews);
+}
+
+class LiveResult {
+  final List<LiveSource> sources;
+  final LiveGap gap;
+  final String date;
+  LiveResult(this.sources, this.gap, this.date);
+}
+
+class LiveEngine {
+  static const String ua = 'masader/0.3 (Android; live search)';
+
+  static Future<dynamic> _getJson(String url) async {
+    final client = HttpClient();
+    client.connectionTimeout = const Duration(seconds: 15);
+    try {
+      final req = await client.getUrl(Uri.parse(url));
+      req.headers.set('User-Agent', ua);
+      req.headers.set('Accept', 'application/json');
+      final res = await req.close().timeout(const Duration(seconds: 20));
+      final body = await res.transform(utf8.decoder).join();
+      if (res.statusCode >= 400) {
+        throw HttpException('status ' + res.statusCode.toString());
+      }
+      return jsonDecode(body);
+    } finally {
+      client.close(force: true);
+    }
+  }
+
+  static String _str(dynamic v) => v == null ? '' : v.toString();
+
+  static List<LiveSource> _fromEuropePmc(dynamic json) {
+    final out = <LiveSource>[];
+    final list = json['resultList'];
+    if (list is! Map) return out;
+    final items = list['result'];
+    if (items is! List) return out;
+    for (final it in items) {
+      if (it is! Map) continue;
+      final abstract = cleanText(_str(it['abstractText']));
+      final doi = _str(it['doi']).toLowerCase();
+      final journal = it['journalInfo'] is Map
+          ? _str((it['journalInfo'] as Map)['journal'] is Map
+              ? ((it['journalInfo'] as Map)['journal'] as Map)['title']
+              : '')
+          : '';
+      final types = <String>[];
+      final pt = it['pubTypeList'];
+      if (pt is Map && pt['pubType'] is List) {
+        for (final t in pt['pubType'] as List) {
+          types.add(_str(t));
+        }
+      }
+      final typeText = types.join(' ').toLowerCase();
+      out.add(LiveSource(
+        _str(it['title']),
+        journal,
+        _str(it['pubYear']),
+        doi,
+        abstract,
+        typeText.contains('review'),
+        _str(it['source']) == 'PPR',
+        '',
+      ));
+    }
+    return out;
+  }
+
+  static List<LiveSource> _fromOpenAlex(dynamic json) {
+    final out = <LiveSource>[];
+    final items = json['results'];
+    if (items is! List) return out;
+    for (final it in items) {
+      if (it is! Map) continue;
+      final inv = it['abstract_inverted_index'];
+      final buf = <int, String>{};
+      if (inv is Map) {
+        inv.forEach((word, positions) {
+          if (positions is List) {
+            for (final p in positions) {
+              if (p is int) buf[p] = word.toString();
+            }
+          }
+        });
+      }
+      final keys = buf.keys.toList()..sort();
+      final abstract = cleanText(keys.map((k) => buf[k] ?? '').join(' '));
+      final doi = _str(it['doi']).replaceAll('https://doi.org/', '').toLowerCase();
+      final loc = it['primary_location'];
+      var venue = '';
+      if (loc is Map && loc['source'] is Map) {
+        venue = _str((loc['source'] as Map)['display_name']);
+      }
+      final type = _str(it['type']).toLowerCase();
+      out.add(LiveSource(
+        _str(it['title']),
+        venue,
+        _str(it['publication_year']),
+        doi,
+        abstract,
+        type.contains('review'),
+        type == 'preprint',
+        '',
+      ));
+    }
+    return out;
+  }
+
+  static Future<String> _retractionCheck(String doi) async {
+    if (doi.isEmpty) return 'no doi';
+    try {
+      final j = await _getJson(
+          'https://api.crossref.org/works/' + Uri.encodeComponent(doi));
+      final msg = j['message'];
+      if (msg is! Map) return 'clean';
+      final updates = msg['updated-by'];
+      if (updates is List) {
+        for (final u in updates) {
+          if (u is Map) {
+            final t = _str(u['type']).toLowerCase();
+            if (t == 'retraction') return 'retracted';
+            if (t == 'expression_of_concern') return 'concern';
+          }
+        }
+      }
+      return 'clean';
+    } catch (e) {
+      return 'doi unresolved';
+    }
+  }
+
+  static String _pickQuote(String abstract, String query) {
+    if (abstract.isEmpty) return '';
+    final words = query
+        .toLowerCase()
+        .split(RegExp(r'[^a-z0-9]+'))
+        .where((w) => w.length > 3)
+        .toList();
+    final sentences = splitSentences(abstract);
+    for (final s in sentences) {
+      if (s.length < 80 || s.length > 460) continue;
+      final low = s.toLowerCase();
+      for (final w in words) {
+        if (low.contains(w)) return s;
+      }
+    }
+    for (final s in sentences) {
+      if (s.length >= 80 && s.length <= 460) return s;
+    }
+    return sentences.isEmpty ? '' : sentences.first;
+  }
+
+  static Future<LiveResult> search(String query) async {
+    final epmcUrl = 'https://www.ebi.ac.uk/europepmc/webservices/rest/search?'
+        + Uri(queryParameters: {
+            'query': query,
+            'format': 'json',
+            'resultType': 'core',
+            'pageSize': '15'
+          }).query;
+    final oaUrl = 'https://api.openalex.org/works?'
+        + Uri(queryParameters: {
+            'search': query,
+            'per-page': '15',
+            'mailto': 'hamadamiguel360@gmail.com'
+          }).query;
+
+    final epmcFuture = _getJson(epmcUrl);
+    final oaFuture = _getJson(oaUrl);
+
+    dynamic epmcJson;
+    dynamic oaJson;
+    try {
+      epmcJson = await epmcFuture;
+    } catch (_) {
+      epmcJson = null;
+    }
+    try {
+      oaJson = await oaFuture;
+    } catch (_) {
+      oaJson = null;
+    }
+    if (epmcJson == null && oaJson == null) {
+      throw const SocketException('no network');
+    }
+
+    final merged = <String, LiveSource>{};
+    for (final s in _fromEuropePmc(epmcJson)) {
+      final key = s.doi.isEmpty ? s.title.toLowerCase() : s.doi;
+      merged[key] = s;
+    }
+    for (final s in _fromOpenAlex(oaJson)) {
+      final key = s.doi.isEmpty ? s.title.toLowerCase() : s.doi;
+      merged.putIfAbsent(key, () => s);
+    }
+
+    var noAbstract = 0;
+    var noDoi = 0;
+    var retracted = 0;
+    final kept = <LiveSource>[];
+    final checked = merged.values.take(12).toList();
+    for (final s in checked) {
+      if (s.quote.isEmpty) {
+        noAbstract++;
+        continue;
+      }
+      final status = await _retractionCheck(s.doi);
+      if (status == 'doi unresolved') {
+        noDoi++;
+        continue;
+      }
+      if (status != 'clean') {
+        retracted++;
+        continue;
+      }
+      final quote = _pickQuote(s.quote, query);
+      if (quote.isEmpty || !s.quote.contains(quote)) {
+        noAbstract++;
+        continue;
+      }
+      kept.add(LiveSource(s.title, s.journal, s.year, s.doi, quote,
+          s.isReview, s.isPreprint, ''));
+    }
+    kept.sort((a, b) {
+      if (a.isReview != b.isReview) return a.isReview ? -1 : 1;
+      final ya = int.tryParse(a.year) ?? 0;
+      final yb = int.tryParse(b.year) ?? 0;
+      return yb.compareTo(ya);
+    });
+    final reviews = kept.where((s) => s.isReview).length;
+    final now = DateTime.now();
+    final date = now.year.toString() +
+        '-' +
+        now.month.toString().padLeft(2, '0') +
+        '-' +
+        now.day.toString().padLeft(2, '0');
+    return LiveResult(
+        kept, LiveGap(kept.length, noAbstract, noDoi, retracted, reviews), date);
+  }
+}
+
+class LiveScreen extends StatefulWidget {
+  final bool arabic;
+  final VoidCallback onToggleLang;
+  const LiveScreen({super.key, required this.arabic, required this.onToggleLang});
+  @override
+  State<LiveScreen> createState() => _LiveScreenState();
+}
+
+class _LiveScreenState extends State<LiveScreen> {
+  final TextEditingController _controller = TextEditingController();
+  bool _loading = false;
+  String _error = '';
+  LiveResult? _result;
+  String _submitted = '';
+
+  Future<void> _run() async {
+    final q = _controller.text.trim();
+    if (q.isEmpty) return;
+    setState(() {
+      _loading = true;
+      _error = '';
+      _result = null;
+      _submitted = q;
+    });
+    try {
+      final r = await LiveEngine.search(q);
+      if (!mounted) return;
+      setState(() {
+        _result = r;
+        _loading = false;
+      });
+    } on SocketException {
+      if (!mounted) return;
+      setState(() {
+        _loading = false;
+        _error = 'offline';
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _loading = false;
+        _error = 'failed';
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final ar = widget.arabic;
+    return Scaffold(
+      backgroundColor: lPaper,
+      body: SafeArea(
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 620),
+            child: ListView(
+              padding: const EdgeInsets.fromLTRB(24, 20, 24, 40),
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(ar ? 'بحث مباشر' : 'Live search',
+                          style: const TextStyle(
+                              fontFamily: 'Ruqaa',
+                              fontSize: 26,
+                              fontWeight: FontWeight.w700,
+                              color: lInk)),
+                    ),
+                    InkWell(
+                      onTap: widget.onToggleLang,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 11, vertical: 6),
+                        decoration: BoxDecoration(
+                            border: Border.all(color: lHair),
+                            borderRadius: BorderRadius.circular(2)),
+                        child: Text(ar ? 'EN' : 'ع',
+                            style: const TextStyle(fontSize: 13, color: lInk)),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                Container(
+                  padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+                  decoration: BoxDecoration(
+                      color: lCard,
+                      border: Border(right: BorderSide(color: lConflict, width: 3))),
+                  child: Text(
+                    ar
+                        ? 'بيبحث دلوقتي في Europe PMC وOpenAlex، وبيتشيك على كل مصدر في Crossref قبل ما يعرضه. النتايج دي مش مراجَعة: مفيش مواقف مصنّفة، ومفيش ملخص متولّد.'
+                        : 'Searches Europe PMC and OpenAlex now, and checks each source in Crossref before showing it. These results are not reviewed: no stance labels, no generated summary.',
+                    style: const TextStyle(fontSize: 13, height: 1.75, color: lInk),
+                  ),
+                ),
+                const SizedBox(height: 16),
+                Row(
+                  children: [
+                    Expanded(
+                      child: TextField(
+                        controller: _controller,
+                        textInputAction: TextInputAction.search,
+                        onSubmitted: (_) => _run(),
+                        style: const TextStyle(fontSize: 15, color: lInk),
+                        decoration: InputDecoration(
+                          hintText: ar
+                              ? 'اكتب الموضوع، زي: القهوة وأمراض القلب'
+                              : 'Type a subject, e.g. coffee and heart disease',
+                          hintStyle:
+                              const TextStyle(fontSize: 14, color: lMuted),
+                          filled: true,
+                          fillColor: Colors.white.withValues(alpha: 0.5),
+                          contentPadding: const EdgeInsets.symmetric(
+                              horizontal: 14, vertical: 14),
+                          border: const OutlineInputBorder(
+                              borderRadius: BorderRadius.zero,
+                              borderSide: BorderSide(color: lHair)),
+                          enabledBorder: const OutlineInputBorder(
+                              borderRadius: BorderRadius.zero,
+                              borderSide: BorderSide(color: lHair)),
+                          focusedBorder: const OutlineInputBorder(
+                              borderRadius: BorderRadius.zero,
+                              borderSide: BorderSide(color: lInk)),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    InkWell(
+                      onTap: _loading ? null : _run,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 18, vertical: 15),
+                        color: _loading ? lHair : lInk,
+                        child: Text(ar ? 'دوّر' : 'Search',
+                            style: const TextStyle(
+                                fontSize: 14, color: lPaper)),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 22),
+                if (_loading)
+                  Column(
+                    children: [
+                      const SizedBox(
+                          width: 24,
+                          height: 24,
+                          child: CircularProgressIndicator(
+                              strokeWidth: 1.6, color: lMuted)),
+                      const SizedBox(height: 12),
+                      Text(ar ? 'بندوّر وبنشيك…' : 'Searching and checking…',
+                          style:
+                              const TextStyle(fontSize: 13, color: lMuted)),
+                    ],
+                  ),
+                if (_error == 'offline')
+                  _Notice(
+                    title: ar
+                        ? 'الوضع المباشر محتاج إنترنت'
+                        : 'Live mode needs a network',
+                    body: ar
+                        ? 'مفيش اتصال دلوقتي. التبويب التاني (مراجَع) شغال من غير إنترنت عادي.'
+                        : 'No connection right now. The reviewed tab works offline.',
+                  ),
+                if (_error == 'failed')
+                  _Notice(
+                    title: ar ? 'البحث مارجعش' : 'The search did not return',
+                    body: ar
+                        ? 'حاول تاني بعد شوية. لو استمر، المشكلة في الاتصال أو في الخدمة نفسها.'
+                        : 'Try again shortly. If it keeps failing, the connection or the service is the problem.',
+                  ),
+                if (_result != null) _buildResult(ar, _result!),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildResult(bool ar, LiveResult r) {
+    final g = r.gap;
+    final lines = <String>[];
+    if (g.kept == 0) {
+      lines.add(ar
+          ? 'مفيش ولا مصدر عدّى الفحص على البحث ده. ده مش معناه إن مفيش دليل موجود، معناه إن اللي رجع مكنش كفاية.'
+          : 'No source passed the checks for this search. That does not mean no evidence exists; it means what came back was not enough.');
+    } else {
+      if (g.kept < 3) {
+        lines.add(ar
+            ? 'أقل من ٣ مصادر عدّت الفحص، فالتغطية ضعيفة على البحث ده.'
+            : 'Fewer than 3 sources passed the checks, so coverage is thin for this search.');
+      }
+      if (g.reviews == 0) {
+        lines.add(ar
+            ? 'مفيش مراجعة منهجية أو تحليل مجمّع في اللي رجع، فأقوى مستوى دليل ناقص.'
+            : 'No systematic review or meta-analysis came back, so the strongest level of evidence is missing.');
+      }
+      if (lines.isEmpty) {
+        lines.add(ar
+            ? 'اللي رجع فيه مصادر كفاية ومراجعات. ده وصف للي لقيناه، مش حكم على صحة الفكرة.'
+            : 'What came back includes enough sources and reviews. That describes what we found, not whether the claim is true.');
+      }
+    }
+    final dropped = g.droppedNoAbstract + g.droppedDoi + g.droppedRetracted;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Container(
+          padding: const EdgeInsets.fromLTRB(14, 13, 14, 13),
+          decoration: BoxDecoration(
+              color: lCard, border: Border(right: BorderSide(color: lInk, width: 3))),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(ar ? 'الفجوة في الدليل' : 'Evidence gap',
+                  style: const TextStyle(
+                      fontSize: 15, fontWeight: FontWeight.w700, color: lInk)),
+              const SizedBox(height: 8),
+              Text(
+                ar
+                    ? 'عدّى الفحص ' +
+                        arNum(g.kept, true) +
+                        ' مصدر · مراجعات ' +
+                        arNum(g.reviews, true) +
+                        ' · اتشال ' +
+                        arNum(dropped, true) +
+                        ' (مفيش ملخص ' +
+                        arNum(g.droppedNoAbstract, true) +
+                        '، مش مسحوب ' +
+                        arNum(g.droppedRetracted, true) +
+                        '، DOI مش بيفتح ' +
+                        arNum(g.droppedDoi, true) +
+                        ')'
+                    : 'passed ' +
+                        g.kept.toString() +
+                        ' · reviews ' +
+                        g.reviews.toString() +
+                        ' · dropped ' +
+                        dropped.toString(),
+                style: const TextStyle(fontSize: 13, height: 1.7, color: lMuted),
+              ),
+              const SizedBox(height: 10),
+              for (final line in lines)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text('— ',
+                          style: TextStyle(fontSize: 14, color: lConflict)),
+                      Expanded(
+                          child: Text(line,
+                              style:
+                                  const TextStyle(fontSize: 14, height: 1.8))),
+                    ],
+                  ),
+                ),
+              Text(
+                ar
+                    ? 'بحثنا: استعلام واحد على Europe PMC وOpenAlex وCrossref بتاريخ ' +
+                        r.date +
+                        '.'
+                    : 'Searched: one query across Europe PMC, OpenAlex and Crossref on ' +
+                        r.date +
+                        '.',
+                style: const TextStyle(fontSize: 12, color: lMuted, height: 1.6),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                ar
+                    ? 'عدم وجود دليل مش دليل على عدم الوجود. إحنا بنقول اللي لقيناه واللي ملقيناهوش، مش أكتر.'
+                    : 'Absence of evidence is not evidence of absence. We report what we found and what we did not.',
+                style: const TextStyle(fontSize: 12.5, color: lMuted, height: 1.7),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 20),
+        for (final s in r.sources) _liveCard(ar, s),
+      ],
+    );
+  }
+
+  Widget _liveCard(bool ar, LiveSource s) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 16),
+      padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+      decoration: BoxDecoration(
+          border: Border(
+              top: BorderSide(color: lHair),
+              bottom: BorderSide(color: lHair),
+              right: BorderSide(color: lMuted, width: 3))),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Wrap(
+            spacing: 6,
+            runSpacing: 6,
+            children: [
+              Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                color: lMuted,
+                child: Text(ar ? 'مش مراجَع' : 'not reviewed',
+                    style: const TextStyle(fontSize: 11, color: lPaper)),
+              ),
+              if (s.isReview)
+                Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                  decoration: BoxDecoration(border: Border.all(color: lCalm)),
+                  child: Text(ar ? 'مراجعة' : 'review',
+                      style: const TextStyle(fontSize: 11, color: lCalm)),
+                ),
+              if (s.isPreprint)
+                Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                  decoration:
+                      BoxDecoration(border: Border.all(color: lConflict)),
+                  child: Text(ar ? 'مسوّدة بحث' : 'preprint',
+                      style: const TextStyle(fontSize: 11, color: lConflict)),
+                ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Text(s.title,
+              style: const TextStyle(
+                  fontSize: 15, fontWeight: FontWeight.w600, height: 1.5)),
+          const SizedBox(height: 4),
+          Text(s.journal + ' · ' + s.year,
+              style: const TextStyle(fontSize: 12.5, color: lMuted)),
+          const SizedBox(height: 10),
+          SelectableText('"' + s.quote + '"',
+              style: const TextStyle(fontSize: 14.5, height: 1.75, color: lInk)),
+          const SizedBox(height: 8),
+          SelectableText(s.doi,
+              style: const TextStyle(fontSize: 11.5, color: lMuted)),
+        ],
+      ),
+    );
+  }
+}
+
+class _Notice extends StatelessWidget {
+  final String title;
+  final String body;
+  const _Notice({required this.title, required this.body});
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+          border: Border.all(color: lConflict),
+          borderRadius: BorderRadius.circular(3)),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(title,
+              style: const TextStyle(
+                  fontSize: 16, fontWeight: FontWeight.w700, color: lConflict)),
+          const SizedBox(height: 8),
+          Text(body, style: const TextStyle(fontSize: 14, height: 1.8)),
+        ],
+      ),
+    );
+  }
+}

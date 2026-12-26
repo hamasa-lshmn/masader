@@ -67,6 +67,8 @@ jobs:
           p.write_text(s)
           m = pathlib.Path('android/app/src/main/AndroidManifest.xml')
           t = m.read_text().replace('android:label="masader"', 'android:label="المصادر"')
+          if 'android.permission.INTERNET' not in t:
+              t = t.replace('<application', '<uses-permission android:name="android.permission.INTERNET" />\n    <application', 1)
           m.write_text(t)
           print('patched gradle + manifest')
           PY
@@ -123,8 +125,8 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           cp build/app/outputs/flutter-apk/app-release.apk masader-arm64.apk
-          gh release view v0.2.0 >/dev/null 2>&1 || gh release create v0.2.0 --title "المصادر 0.2.0" --notes "أول نسخة: ٣ أسئلة مراجَعة، شغالة من غير إنترنت."
-          gh release upload v0.2.0 masader-arm64.apk --clobber
+          gh release view v0.3.0 >/dev/null 2>&1 || gh release create v0.3.0 --title "المصادر 0.3.0" --notes "أول نسخة: ٣ أسئلة مراجَعة، شغالة من غير إنترنت."
+          gh release upload v0.3.0 masader-arm64.apk --clobber
 
       - uses: actions/upload-artifact@v4
         with:

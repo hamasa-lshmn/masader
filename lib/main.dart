@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_localizations/flutter_localizations.dart';
 
+import 'live.dart';
+
 // ---------------------------------------------------------------------------
 // المصادر — a claim-comparison reader. It never states a verdict. Every
 // sentence attributed to a source is a stored verbatim excerpt from that
@@ -81,6 +83,8 @@ class Strings {
       ? 'المصادر المؤسسية دي مش بتتحسب في العدّ ومش بتتقرا كدليل زي البحث المحكّم.'
       : 'These institutional sources are not counted and not read as evidence the way a peer-reviewed paper is.';
   String get gapTitle => ar ? 'الفجوة في الدليل' : 'Evidence gap';
+  String get reviewedTab => ar ? 'مراجَع' : 'Reviewed';
+  String get liveTab => ar ? 'بحث مباشر' : 'Live';
   String get absenceLine => ar
       ? 'عدم وجود دليل مش دليل على عدم الوجود. إحنا بنقول اللي لقيناه واللي ملقيناهوش، مش أكتر.'
       : 'Absence of evidence is not evidence of absence. We report what we found and what we did not, nothing more.';
@@ -452,9 +456,10 @@ class _MasaderAppState extends State<MasaderApp> {
               ),
             );
           }
-          return HomeScreen(
+          return Shell(
             packs: snap.data!,
             strings: s,
+            arabic: _arabic,
             onToggleLang: _toggle,
           );
         },
@@ -574,6 +579,112 @@ class PositionBar extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class Shell extends StatefulWidget {
+  final List<Pack> packs;
+  final Strings strings;
+  final bool arabic;
+  final VoidCallback onToggleLang;
+  const Shell(
+      {super.key,
+      required this.packs,
+      required this.strings,
+      required this.arabic,
+      required this.onToggleLang});
+  @override
+  State<Shell> createState() => _ShellState();
+}
+
+class _ShellState extends State<Shell> {
+  int _index = 0;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = widget.strings;
+    return Scaffold(
+      backgroundColor: kPaper,
+      body: IndexedStack(
+        index: _index,
+        children: [
+          HomeScreen(
+            packs: widget.packs,
+            strings: s,
+            onToggleLang: widget.onToggleLang,
+          ),
+          LiveScreen(
+            arabic: widget.arabic,
+            onToggleLang: widget.onToggleLang,
+          ),
+        ],
+      ),
+      bottomNavigationBar: Container(
+        decoration: const BoxDecoration(
+          color: kPaper,
+          border: Border(top: BorderSide(color: kHair)),
+        ),
+        child: SafeArea(
+          top: false,
+          child: Row(
+            children: [
+              Expanded(
+                child: InkWell(
+                  onTap: () => setState(() => _index = 0),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 13),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(s.reviewedTab,
+                            style: TextStyle(
+                                fontSize: 14,
+                                fontWeight: _index == 0
+                                    ? FontWeight.w700
+                                    : FontWeight.w400,
+                                color: _index == 0 ? kInk : kMuted)),
+                        const SizedBox(height: 3),
+                        Container(
+                          height: 2,
+                          width: 26,
+                          color: _index == 0 ? kInk : Colors.transparent,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+              Expanded(
+                child: InkWell(
+                  onTap: () => setState(() => _index = 1),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 13),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(s.liveTab,
+                            style: TextStyle(
+                                fontSize: 14,
+                                fontWeight: _index == 1
+                                    ? FontWeight.w700
+                                    : FontWeight.w400,
+                                color: _index == 1 ? kInk : kMuted)),
+                        const SizedBox(height: 3),
+                        Container(
+                          height: 2,
+                          width: 26,
+                          color: _index == 1 ? kInk : Colors.transparent,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
@@ -1306,7 +1417,7 @@ class AboutScreen extends StatelessWidget {
               const SizedBox(height: 28),
               const Rule(),
               const SizedBox(height: 12),
-              const Text('0.2.0 · build 2',
+              const Text('0.3.0 · build 3',
                   style: TextStyle(fontSize: 12, color: kMuted, letterSpacing: 0.4)),
             ],
           ),
