@@ -16,6 +16,7 @@ jobs:
 
       - name: Fonts (OFL)
         run: |
+          mkdir -p assets/fonts
           base=https://cdn.jsdelivr.net/gh/google/fonts@main/ofl
           fetch() { curl -fsSL --retry 4 --retry-delay 3 --retry-all-errors -o "assets/fonts/$2" "$base/$1"; }
           fetch ibmplexsansarabic/IBMPlexSansArabic-Regular.ttf  IBMPlexSansArabic-Regular.ttf
