@@ -169,10 +169,12 @@ Pack parsePack(Map<String, dynamic> j) {
           final rub = x['rubric'] ?? {};
           final qs = <Quote>[];
           final ql = x['quotes'];
+          final srcLabel = '${x["label"] ?? ""}';
           if (ql is List) {
             for (final q in ql) {
+              final qLabel = '${q["label"] ?? ""}';
               qs.add(Quote('${q["en"] ?? ""}', '${q["ar"] ?? ""}',
-                  '${q["label"] ?? '${x["label"] ?? 'mixed'}'}'));
+                  qLabel.isEmpty ? (srcLabel.isEmpty ? 'mixed' : srcLabel) : qLabel));
             }
           }
           sources.add(SourceItem(
@@ -181,7 +183,7 @@ Pack parsePack(Map<String, dynamic> j) {
             journal: '${x["journal"] ?? ""}',
             year: '${x["year"] ?? ""}',
             url: '${x["url"] ?? ""}',
-            label: '${x["label"] ?? 'mixed'}',
+            label: srcLabel.isEmpty ? 'mixed' : srcLabel,
             studyType: (x['study_type'] is List)
                 ? List<String>.from((x['study_type'] as List).map((e) => '$e'))
                 : <String>[],

@@ -74,6 +74,9 @@ jobs:
 
       - run: flutter pub get
 
+      - name: Analyze
+        run: flutter analyze --no-fatal-infos --no-fatal-warnings
+
       - name: Release keystore
         env:
           KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
@@ -92,9 +95,7 @@ jobs:
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
           set -o pipefail
-          { flutter pub get
-            flutter analyze --no-fatal-infos --no-fatal-warnings
-            flutter build apk --release --target-platform android-arm64
+          { flutter build apk --release --target-platform android-arm64
           } > build.log 2>&1 || { tail -80 build.log; exit 1; }
           tail -20 build.log
 
