@@ -1,7 +1,7 @@
 name: masader
 description: "المصادر — مش بنقول رأينا: بنوريك المصادر بتقول إيه، وتاريخها، وفين بتختلف."
 publish_to: 'none'
-version: 0.5.0+5
+version: 0.6.0+6
 
 environment:
   sdk: ^3.9.0
