@@ -1417,7 +1417,7 @@ class AboutScreen extends StatelessWidget {
               const SizedBox(height: 28),
               const Rule(),
               const SizedBox(height: 12),
-              const Text('0.3.0 · build 3',
+              const Text('0.4.0 · build 4',
                   style: TextStyle(fontSize: 12, color: kMuted, letterSpacing: 0.4)),
             ],
           ),

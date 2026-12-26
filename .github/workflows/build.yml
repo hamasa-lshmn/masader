@@ -44,6 +44,9 @@ jobs:
         run: |
           flutter create --platforms=android --org com.hamasa --project-name masader .
           rm -rf test analysis_options.yaml
+          # launcher icon: adaptive (Android 8+) + round + legacy sizes
+          if [ -d android_icon/res ]; then cp -R android_icon/res/. android/app/src/main/res/; fi
+          ls android/app/src/main/res/mipmap-anydpi-v26
           python3 - <<'PY'
           import pathlib
           p = pathlib.Path('android/app/build.gradle.kts')
@@ -125,8 +128,8 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           cp build/app/outputs/flutter-apk/app-release.apk masader-arm64.apk
-          gh release view v0.3.0 >/dev/null 2>&1 || gh release create v0.3.0 --title "المصادر 0.3.0" --notes "أول نسخة: ٣ أسئلة مراجَعة، شغالة من غير إنترنت."
-          gh release upload v0.3.0 masader-arm64.apk --clobber
+          gh release view v0.4.0 >/dev/null 2>&1 || gh release create v0.4.0 --title "المصادر 0.4.0" --notes "أول نسخة: ٣ أسئلة مراجَعة، شغالة من غير إنترنت."
+          gh release upload v0.4.0 masader-arm64.apk --clobber
 
       - uses: actions/upload-artifact@v4
         with:
