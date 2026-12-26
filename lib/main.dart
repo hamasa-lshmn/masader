@@ -143,88 +143,150 @@ class Pack {
 Map<String, int> _counts(dynamic m) {
   final out = <String, int>{};
   if (m is Map) {
-    m.forEach((k, v) => out['$k'] = (v is int) ? v : int.tryParse('$v') ?? 0);
+    m.forEach((k, v) {
+      out[k.toString()] = _int(v);
+    });
   }
   return out;
+}
+
+String _str(dynamic v) {
+  if (v == null) return '';
+  return v.toString();
+}
+
+int _int(dynamic v) {
+  if (v is int) return v;
+  if (v == null) return 0;
+  return int.tryParse(v.toString()) ?? 0;
 }
 
 Pack parsePack(Map<String, dynamic> j) {
   final labels = <String, LabelDef>{};
   final rawLabels = j['labels'];
   if (rawLabels is Map) {
-    rawLabels.forEach((k, v) {
-      labels['$k'] = LabelDef(
-          '${v["ar"] ?? k}', '${v["en"] ?? k}', '${v["def_ar"] ?? ""}');
+    rawLabels.forEach((key, value) {
+      final name = key.toString();
+      if (value is Map) {
+        final ar = _str(value['ar']);
+        final en = _str(value['en']);
+        labels[name] = LabelDef(
+          ar.isEmpty ? name : ar,
+          en.isEmpty ? name : en,
+          _str(value['def_ar']),
+        );
+      }
     });
   }
+
   final subs = <SubQ>[];
   final rawSubs = j['subquestions'];
   if (rawSubs is Map) {
-    rawSubs.forEach((id, s) {
-      final cov = s['coverage'] ?? {};
-      final sources = <SourceItem>[];
-      final list = s['sources'];
-      if (list is List) {
-        for (final x in list) {
-          final rub = x['rubric'] ?? {};
-          final qs = <Quote>[];
-          final ql = x['quotes'];
-          final srcLabel = '${x["label"] ?? ""}';
-          if (ql is List) {
-            for (final q in ql) {
-              final qLabel = '${q["label"] ?? ""}';
-              qs.add(Quote('${q["en"] ?? ""}', '${q["ar"] ?? ""}',
-                  qLabel.isEmpty ? (srcLabel.isEmpty ? 'mixed' : srcLabel) : qLabel));
-            }
-          }
-          sources.add(SourceItem(
-            doi: '${x["doi"] ?? ""}',
-            title: '${x["title"] ?? ""}',
-            journal: '${x["journal"] ?? ""}',
-            year: '${x["year"] ?? ""}',
-            url: '${x["url"] ?? ""}',
-            label: srcLabel.isEmpty ? 'mixed' : srcLabel,
-            studyType: (x['study_type'] is List)
-                ? List<String>.from((x['study_type'] as List).map((e) => '$e'))
-                : <String>[],
-            isPreprint: x['is_preprint'] == true,
-            citedBy: (x['cited_by'] is int) ? x['cited_by'] as int : 0,
-            designRank: (rub['design_rank'] is int) ? rub['design_rank'] as int : 1,
-            designLabel: '${rub["design_label"] ?? ""}',
-            labelNoteAr: '${x["label_note_ar"] ?? ""}',
-            quoteTextNoteAr: '${x["quote_text_note_ar"] ?? ""}',
-            quotes: qs,
-          ));
-        }
+    rawSubs.forEach((key, value) {
+      if (value is Map) {
+        subs.add(_parseSub(key.toString(), value));
       }
-      sources.sort((a, b) {
-        final c = b.designRank.compareTo(a.designRank);
-        if (c != 0) return c;
-        final y = (int.tryParse(b.year) ?? 0).compareTo(int.tryParse(a.year) ?? 0);
-        if (y != 0) return y;
-        return b.citedBy.compareTo(a.citedBy);
-      });
-      subs.add(SubQ('$id', '${s["question_ar"] ?? ""}', '${s["question_en"] ?? ""}',
-          Coverage(
-            (cov['sources_found'] is int) ? cov['sources_found'] as int : 0,
-            (cov['sources_reviewed'] is int) ? cov['sources_reviewed'] as int : sources.length,
-            _counts(cov['positions']),
-            _counts(cov['quote_positions']),
-            '${cov["opposition_state"] ?? ""}',
-            '${cov["opposition_note_ar"] ?? ""}',
-            '${cov["assumes_note_ar"] ?? ""}',
-            '${cov["counting_note_ar"] ?? ""}',
-          ),
-          sources));
-    }
+    });
   }
+
   return Pack(
-    '${j["claim_id"] ?? ""}',
-    '${j["claim_ar"] ?? ""}',
-    '${j["claim_note_ar"] ?? ""}',
+    _str(j['claim_id']),
+    _str(j['claim_ar']),
+    _str(j['claim_note_ar']),
     j['claim_checkable'] == true,
     labels,
     subs,
+  );
+}
+
+SubQ _parseSub(String id, Map value) {
+  final sources = <SourceItem>[];
+  final list = value['sources'];
+  if (list is List) {
+    for (final item in list) {
+      if (item is Map) sources.add(_parseSource(item));
+    }
+  }
+  sources.sort((a, b) {
+    final c = b.designRank.compareTo(a.designRank);
+    if (c != 0) return c;
+    final y = (int.tryParse(b.year) ?? 0).compareTo(int.tryParse(a.year) ?? 0);
+    if (y != 0) return y;
+    return b.citedBy.compareTo(a.citedBy);
+  });
+
+  final rawCov = value['coverage'];
+  final cov = rawCov is Map ? rawCov : const <String, dynamic>{};
+  final reviewed = cov['sources_reviewed'] is int
+      ? cov['sources_reviewed'] as int
+      : sources.length;
+
+  final coverage = Coverage(
+    _int(cov['sources_found']),
+    reviewed,
+    _counts(cov['positions']),
+    _counts(cov['quote_positions']),
+    _str(cov['opposition_state']),
+    _str(cov['opposition_note_ar']),
+    _str(cov['assumes_note_ar']),
+    _str(cov['counting_note_ar']),
+  );
+
+  return SubQ(
+    id,
+    _str(value['question_ar']),
+    _str(value['question_en']),
+    coverage,
+    sources,
+  );
+}
+
+SourceItem _parseSource(Map x) {
+  final rawRubric = x['rubric'];
+  final rub = rawRubric is Map ? rawRubric : const <String, dynamic>{};
+  final label = _str(x['label']);
+
+  final types = <String>[];
+  final rawTypes = x['study_type'];
+  if (rawTypes is List) {
+    for (final t in rawTypes) {
+      types.add(_str(t));
+    }
+  }
+
+  final quotes = <Quote>[];
+  final rawQuotes = x['quotes'];
+  if (rawQuotes is List) {
+    for (final q in rawQuotes) {
+      if (q is! Map) continue;
+      final quoteLabel = _str(q['label']);
+      String resolved;
+      if (quoteLabel.isNotEmpty) {
+        resolved = quoteLabel;
+      } else if (label.isNotEmpty) {
+        resolved = label;
+      } else {
+        resolved = 'mixed';
+      }
+      quotes.add(Quote(_str(q['en']), _str(q['ar']), resolved));
+    }
+  }
+
+  return SourceItem(
+    doi: _str(x['doi']),
+    title: _str(x['title']),
+    journal: _str(x['journal']),
+    year: _str(x['year']),
+    url: _str(x['url']),
+    label: label.isEmpty ? 'mixed' : label,
+    studyType: types,
+    isPreprint: x['is_preprint'] == true,
+    citedBy: _int(x['cited_by']),
+    designRank: rub['design_rank'] is int ? rub['design_rank'] as int : 1,
+    designLabel: _str(rub['design_label']),
+    labelNoteAr: _str(x['label_note_ar']),
+    quoteTextNoteAr: _str(x['quote_text_note_ar']),
+    quotes: quotes,
   );
 }
 
@@ -672,6 +734,8 @@ class QuoteCard extends StatelessWidget {
     final s = strings;
     final q = item.quotes.isEmpty ? null : item.quotes.first;
     final def = pack.labels[item.label];
+    final citationWord = s.ar ? 'اقتباس' : 'citations';
+    final citationTag = num_(item.citedBy, s.ar) + ' ' + citationWord;
     final labelText = def == null ? item.label : (s.ar ? def.ar : def.en);
     return Container(
       margin: const EdgeInsets.only(bottom: 16),
@@ -747,7 +811,7 @@ class QuoteCard extends StatelessWidget {
             children: [
               _Tag(item.designLabel),
               if (item.isPreprint) _Tag(s.preprint, warn: true),
-              _Tag('${num_(item.citedBy, s.ar)} ${s.ar ? 'اقتباس' : 'citations'}'),
+              _Tag(citationTag),
             ],
           ),
           if (item.quoteTextNoteAr.isNotEmpty && s.ar) ...[
@@ -864,6 +928,22 @@ class _SubQBlock extends StatelessWidget {
       if (v > maxCount) maxCount = v;
     }
     final orderedKeys = ['supports', 'contradicts', 'mixed', 'no_position', 'assumes'];
+    final qSupports = cov.quotePositions['supports'] ?? 0;
+    final qAgainst = cov.quotePositions['contradicts'] ?? 0;
+    final qMixed = cov.quotePositions['mixed'] ?? 0;
+    final quoteCountLine = s.ar
+        ? 'وبالاقتباس: يدعم ' +
+            num_(qSupports, true) +
+            ' · يعارض ' +
+            num_(qAgainst, true) +
+            ' · مختلط ' +
+            num_(qMixed, true)
+        : 'per quote: supports ' +
+            qSupports.toString() +
+            ' · contradicts ' +
+            qAgainst.toString() +
+            ' · mixed ' +
+            qMixed.toString();
     final total = positions.values.fold<int>(0, (a, b) => a + b);
 
     return Column(
@@ -901,9 +981,7 @@ class _SubQBlock extends StatelessWidget {
         if (cov.quotePositions.isNotEmpty) ...[
           const SizedBox(height: 6),
           Text(
-            s.ar
-                ? 'وبالاقتباس: يدعم ${num_(cov.quotePositions['supports'] ?? 0, true)} · يعارض ${num_(cov.quotePositions['contradicts'] ?? 0, true)} · مختلط ${num_(cov.quotePositions['mixed'] ?? 0, true)}'
-                : 'per quote: supports ${cov.quotePositions['supports'] ?? 0} · contradicts ${cov.quotePositions['contradicts'] ?? 0} · mixed ${cov.quotePositions['mixed'] ?? 0}',
+            quoteCountLine,
             style: const TextStyle(fontSize: 12, color: kMuted, height: 1.6),
           ),
         ],
