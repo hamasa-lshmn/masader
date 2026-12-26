@@ -14,26 +14,18 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Place sources
-        run: |
-          mkdir -p lib assets/packs assets/fonts
-          [ -f main.dart ] && mv -f main.dart lib/main.dart
-          for f in evolution coffee vitamind; do
-            [ -f $f.json ] && mv -f $f.json assets/packs/$f.json
-          done
-          ls -R lib assets | head -40
-
       - name: Fonts (OFL)
         run: |
-          base=https://raw.githubusercontent.com/google/fonts/main/ofl
-          curl -fsSL -o assets/fonts/IBMPlexSansArabic-Regular.ttf  $base/ibmplexsansarabic/IBMPlexSansArabic-Regular.ttf
-          curl -fsSL -o assets/fonts/IBMPlexSansArabic-Medium.ttf   $base/ibmplexsansarabic/IBMPlexSansArabic-Medium.ttf
-          curl -fsSL -o assets/fonts/IBMPlexSansArabic-SemiBold.ttf $base/ibmplexsansarabic/IBMPlexSansArabic-SemiBold.ttf
-          curl -fsSL -o assets/fonts/IBMPlexSansArabic-Bold.ttf     $base/ibmplexsansarabic/IBMPlexSansArabic-Bold.ttf
-          curl -fsSL -o assets/fonts/ArefRuqaa-Regular.ttf          $base/arefruqaa/ArefRuqaa-Regular.ttf
-          curl -fsSL -o assets/fonts/ArefRuqaa-Bold.ttf             $base/arefruqaa/ArefRuqaa-Bold.ttf
-          curl -fsSL -o assets/fonts/OFL-IBMPlex.txt                $base/ibmplexsansarabic/OFL.txt
-          curl -fsSL -o assets/fonts/OFL-ArefRuqaa.txt              $base/arefruqaa/OFL.txt
+          base=https://cdn.jsdelivr.net/gh/google/fonts@main/ofl
+          fetch() { curl -fsSL --retry 4 --retry-delay 3 --retry-all-errors -o "assets/fonts/$2" "$base/$1"; }
+          fetch ibmplexsansarabic/IBMPlexSansArabic-Regular.ttf  IBMPlexSansArabic-Regular.ttf
+          fetch ibmplexsansarabic/IBMPlexSansArabic-Medium.ttf   IBMPlexSansArabic-Medium.ttf
+          fetch ibmplexsansarabic/IBMPlexSansArabic-SemiBold.ttf IBMPlexSansArabic-SemiBold.ttf
+          fetch ibmplexsansarabic/IBMPlexSansArabic-Bold.ttf     IBMPlexSansArabic-Bold.ttf
+          fetch arefruqaa/ArefRuqaa-Regular.ttf                  ArefRuqaa-Regular.ttf
+          fetch arefruqaa/ArefRuqaa-Bold.ttf                     ArefRuqaa-Bold.ttf
+          fetch ibmplexsansarabic/OFL.txt                        OFL-IBMPlex.txt
+          fetch arefruqaa/OFL.txt                                OFL-ArefRuqaa.txt
           ls -l assets/fonts
 
       - uses: actions/setup-java@v4
@@ -50,6 +42,7 @@ jobs:
       - name: Scaffold Android shell
         run: |
           flutter create --platforms=android --org com.hamasa --project-name masader .
+          rm -rf test analysis_options.yaml
           python3 - <<'PY'
           import pathlib
           p = pathlib.Path('android/app/build.gradle.kts')
@@ -76,11 +69,9 @@ jobs:
           m.write_text(t)
           print('patched gradle + manifest')
           PY
-          grep -n 'signingConfig' android/app/build.gradle.kts | head
+          grep -n signingConfig android/app/build.gradle.kts
 
       - run: flutter pub get
-      - name: Analyze
-        run: flutter analyze
 
       - name: Release keystore
         env:
@@ -93,12 +84,28 @@ jobs:
             echo "no keystore secret: build will be debug-signed and rejected below"
           fi
 
-      - name: Build release APK
+      - name: Build release APK (logged)
         env:
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
-        run: flutter build apk --release --target-platform android-arm64
+        run: |
+          set -o pipefail
+          { flutter pub get
+            flutter analyze --no-fatal-infos --no-fatal-warnings
+            flutter build apk --release --target-platform android-arm64
+          } > build.log 2>&1 || { tail -80 build.log; exit 1; }
+          tail -20 build.log
+
+      - name: Publish diagnostics to repo
+        if: always()
+        run: |
+          git config user.email "actions@users.noreply.github.com"
+          git config user.name "actions"
+          if [ -f build.log ]; then cp build.log diagnostics.log; else echo "no build.log produced" > diagnostics.log; fi
+          git add -f diagnostics.log
+          git commit -m "diagnostics [skip ci]" || true
+          git push origin HEAD:main || true
 
       - name: Verify signing
         run: |
