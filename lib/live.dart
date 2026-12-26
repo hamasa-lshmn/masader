@@ -4,6 +4,9 @@ import 'dart:io';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show rootBundle;
+
+Future<String> rootBundleLoader(String path) => rootBundle.loadString(path);
 
 const Color lPaper = Color(0xFFF6F3EC);
 const Color lCard = Color(0xFFEFEADF);
@@ -371,6 +374,128 @@ class LiveEngine {
   }
 }
 
+
+class Translation {
+  final String english;
+  final List<String> unknown;
+  final bool wasArabic;
+  Translation(this.english, this.unknown, this.wasArabic);
+}
+
+class Lexicon {
+  static Map<String, String> _terms = {};
+  static Set<String> _stop = {};
+  static List<String> _keys = [];
+  static bool _loaded = false;
+
+  static Future<void> load(Future<String> Function(String) reader) async {
+    if (_loaded) return;
+    final raw = await reader('assets/lexicon_ar_en.json');
+    final map = jsonDecode(raw) as Map<String, dynamic>;
+    final terms = <String, String>{};
+    final rawTerms = map['terms'];
+    if (rawTerms is Map) {
+      rawTerms.forEach((k, v) {
+        terms[_norm(k.toString())] = v.toString();
+      });
+    }
+    final stop = <String>{};
+    final rawStop = map['stopwords'];
+    if (rawStop is List) {
+      for (final w in rawStop) {
+        stop.add(_norm(w.toString()));
+      }
+    }
+    _terms = terms;
+    _stop = stop;
+    _keys = terms.keys.toList()..sort((a, b) => b.length.compareTo(a.length));
+    _loaded = true;
+  }
+
+  static String _norm(String w) {
+    var s = w.trim();
+    s = s.replaceAll(RegExp(r'[\u064B-\u065F\u0670\u0640]'), '');
+    s = s.replaceAll('\u0623', '\u0627');
+    s = s.replaceAll('\u0625', '\u0627');
+    s = s.replaceAll('\u0622', '\u0627');
+    s = s.replaceAll('\u0649', '\u064A');
+    s = s.replaceAll('\u0629', '\u0647');
+    return s;
+  }
+
+  /// Arabic attaches particles to the front of words: و ب ل ك ف, and ال for
+  /// the article. Rather than a full morphology, try the plausible strips and
+  /// take the first that the glossary knows.
+  static String? _lookup(String tok) {
+    final cands = <String>[tok];
+    for (final pre in const ['ال', 'لل', 'بال', 'وال', 'كال', 'فال']) {
+      if (tok.startsWith(pre) && tok.length > pre.length + 1) {
+        cands.add(tok.substring(pre.length));
+      }
+    }
+    for (final p in const ['و', 'ب', 'ل', 'ك', 'ف']) {
+      if (tok.startsWith(p) && tok.length > 3) {
+        final rest = tok.substring(1);
+        cands.add(rest);
+        if (rest.startsWith('ال') && rest.length > 3) {
+          cands.add(rest.substring(2));
+        }
+      }
+    }
+    if (tok.length > 4 && tok.startsWith('ب') && 'يتن'.contains(tok[1])) {
+      cands.add(tok.substring(2));
+    }
+    if (tok.length > 5) {
+      cands.add(tok.substring(1));
+      cands.add(tok.substring(2));
+    }
+    for (final c in cands) {
+      final hit = _terms[c];
+      if (hit != null) return hit;
+    }
+    return null;
+  }
+
+  static bool hasArabic(String text) =>
+      RegExp(r'[\u0600-\u06FF]').hasMatch(text);
+
+  /// Word-by-word glossary translation. It never invents: anything it does not
+  /// know is reported back so the reader can fix the English query himself.
+  static Translation translate(String query) {
+    final wasArabic = hasArabic(query);
+    if (!wasArabic) return Translation(query.trim(), const [], false);
+    final tokens = query.split(RegExp(r'\s+')).where((t) => t.trim().isNotEmpty).toList();
+    final out = <String>[];
+    final unknown = <String>[];
+    var i = 0;
+    while (i < tokens.length) {
+      var matched = false;
+      for (var span = 3; span >= 1; span--) {
+        if (i + span > tokens.length) continue;
+        final phrase = tokens.sublist(i, i + span).join(' ');
+        final key = _norm(phrase);
+        final hit = _terms[key];
+        if (hit != null) {
+          out.add(hit);
+          i += span;
+          matched = true;
+          break;
+        }
+      }
+      if (matched) continue;
+      final single = _norm(tokens[i]);
+      final hit = _lookup(single);
+      if (hit != null) {
+        out.add(hit);
+      } else if (!_stop.contains(single)) {
+        unknown.add(tokens[i]);
+      }
+      i += 1;
+    }
+    return Translation(out.join(' '), unknown, true);
+  }
+}
+
 class LiveScreen extends StatefulWidget {
   final bool arabic;
   final VoidCallback onToggleLang;
@@ -385,15 +510,45 @@ class _LiveScreenState extends State<LiveScreen> {
   String _error = '';
   LiveResult? _result;
   String _submitted = '';
+  String _englishQuery = '';
+  final TextEditingController _englishController = TextEditingController();
+  List<String> _unknownWords = const [];
+  bool _showEnglishStep = false;
+  bool _lexiconReady = false;
 
-  Future<void> _run() async {
-    final q = _controller.text.trim();
-    if (q.isEmpty) return;
+  @override
+  void initState() {
+    super.initState();
+    Lexicon.load(rootBundleLoader).then((_) {
+      if (mounted) setState(() => _lexiconReady = true);
+    });
+  }
+
+  Future<void> _start() async {
+    final typed = _controller.text.trim();
+    if (typed.isEmpty) return;
+    final t = Lexicon.translate(typed);
+    if (t.wasArabic) {
+      setState(() {
+        _englishQuery = t.english;
+        _englishController.text = t.english;
+        _unknownWords = t.unknown;
+        _showEnglishStep = true;
+        _result = null;
+        _error = '';
+      });
+      return;
+    }
+    await _run(t.english);
+  }
+
+  Future<void> _run(String q) async {
     setState(() {
       _loading = true;
       _error = '';
       _result = null;
       _submitted = q;
+      _showEnglishStep = false;
     });
     try {
       final r = await LiveEngine.search(q);
@@ -466,6 +621,13 @@ class _LiveScreenState extends State<LiveScreen> {
                     style: const TextStyle(fontSize: 13, height: 1.75, color: lInk),
                   ),
                 ),
+                const SizedBox(height: 8),
+                Text(
+                  ar
+                      ? 'ليه مش بحث جوجل: جوجل بيرجع أي حاجة من أي حد. هنا بندور في أوراق ليها DOI ومجلة، وبنقولك لما مفيش بدل ما نطلّع حاجة شكلها إجابة.'
+                      : 'Why not a web search: a web search returns anything from anyone. Here we search papers with a DOI and a journal, and we say nothing was found rather than produce something that looks like an answer.',
+                  style: const TextStyle(fontSize: 12.5, height: 1.7, color: lMuted),
+                ),
                 const SizedBox(height: 16),
                 Row(
                   children: [
@@ -473,7 +635,7 @@ class _LiveScreenState extends State<LiveScreen> {
                       child: TextField(
                         controller: _controller,
                         textInputAction: TextInputAction.search,
-                        onSubmitted: (_) => _run(),
+                        onSubmitted: (_) => _start(),
                         style: const TextStyle(fontSize: 15, color: lInk),
                         decoration: InputDecoration(
                           hintText: ar
@@ -499,7 +661,7 @@ class _LiveScreenState extends State<LiveScreen> {
                     ),
                     const SizedBox(width: 10),
                     InkWell(
-                      onTap: _loading ? null : _run,
+                      onTap: _loading ? null : _start,
                       child: Container(
                         padding: const EdgeInsets.symmetric(
                             horizontal: 18, vertical: 15),
@@ -512,6 +674,7 @@ class _LiveScreenState extends State<LiveScreen> {
                   ],
                 ),
                 const SizedBox(height: 22),
+                if (_showEnglishStep) _englishStep(ar),
                 if (_loading)
                   Column(
                     children: [
@@ -547,6 +710,86 @@ class _LiveScreenState extends State<LiveScreen> {
             ),
           ),
         ),
+      ),
+    );
+  }
+
+  Widget _englishStep(bool ar) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 18),
+      padding: const EdgeInsets.fromLTRB(14, 13, 14, 13),
+      decoration: BoxDecoration(
+        color: lCard,
+        border: Border(right: BorderSide(color: lInk, width: 3)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(ar ? 'الاستعلام اللي هيتدوّر بيه' : 'The query that will be searched',
+              style: const TextStyle(
+                  fontSize: 15, fontWeight: FontWeight.w700, color: lInk)),
+          const SizedBox(height: 8),
+          Text(
+            ar
+                ? 'قواعد البحث العلمي كلها إنجليزي، فبنترجم كلامك الأول. عدّل الإنجليزية لو الترجمة مش دقيقة، والبحث بيمشي على اللي مكتوب هنا بالظبط.'
+                : 'Scientific indexes are English, so your words are translated first. Edit the English if the translation is off; the search uses exactly what is written here.',
+            style: const TextStyle(fontSize: 13, height: 1.75, color: lMuted),
+          ),
+          const SizedBox(height: 12),
+          TextField(
+            controller: _englishController,
+            onChanged: (v) => _englishQuery = v,
+            style: const TextStyle(fontSize: 15, color: lInk),
+            decoration: const InputDecoration(
+              filled: true,
+              fillColor: Colors.white,
+              contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+              border: OutlineInputBorder(
+                  borderRadius: BorderRadius.zero,
+                  borderSide: BorderSide(color: lHair)),
+              enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.zero,
+                  borderSide: BorderSide(color: lHair)),
+              focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.zero,
+                  borderSide: BorderSide(color: lInk)),
+            ),
+          ),
+          if (_unknownWords.isNotEmpty) ...[
+            const SizedBox(height: 10),
+            Text(
+              (ar ? 'كلمات مالقيناش ليها ترجمة: ' : 'Words with no translation: ') +
+                  _unknownWords.join('، '),
+              style: const TextStyle(fontSize: 12.5, height: 1.7, color: lConflict),
+            ),
+          ],
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              InkWell(
+                onTap: () {
+                  final q = _englishQuery.trim();
+                  if (q.isNotEmpty) _run(q);
+                },
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                  color: lInk,
+                  child: Text(ar ? 'دوّر بالإنجليزي ده' : 'Search this English',
+                      style: const TextStyle(fontSize: 13.5, color: lPaper)),
+                ),
+              ),
+              const SizedBox(width: 12),
+              InkWell(
+                onTap: () => setState(() => _showEnglishStep = false),
+                child: Text(ar ? 'رجوع' : 'Back',
+                    style: const TextStyle(
+                        fontSize: 13.5,
+                        color: lMuted,
+                        decoration: TextDecoration.underline)),
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }
