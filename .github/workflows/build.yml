@@ -123,8 +123,8 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           cp build/app/outputs/flutter-apk/app-release.apk masader-arm64.apk
-          gh release view v0.1.0 >/dev/null 2>&1 || gh release create v0.1.0 --title "المصادر 0.1.0" --notes "أول نسخة: ٣ أسئلة مراجَعة، شغالة من غير إنترنت."
-          gh release upload v0.1.0 masader-arm64.apk --clobber
+          gh release view v0.2.0 >/dev/null 2>&1 || gh release create v0.2.0 --title "المصادر 0.2.0" --notes "أول نسخة: ٣ أسئلة مراجَعة، شغالة من غير إنترنت."
+          gh release upload v0.2.0 masader-arm64.apk --clobber
 
       - uses: actions/upload-artifact@v4
         with:

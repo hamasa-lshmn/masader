@@ -73,6 +73,17 @@ class Strings {
       ? 'أبحاث من Europe PMC وOpenAlex، وفحص السحب من Crossref وRetraction Watch. الخط عربي مرخّص بـOFL.'
       : 'Records from Europe PMC and OpenAlex; retraction checks from Crossref and Retraction Watch. Arabic type under the OFL.';
   String get langToggle => ar ? 'EN' : 'ع';
+  String get institutionalSection => ar ? 'مصادر مؤسسية' : 'Institutional sources';
+  String get noInstitutional => ar
+      ? 'مفيش مصادر مؤسسية مراجَعة على السؤال ده في النسخة دي.'
+      : 'No institutional sources reviewed for this question in this build.';
+  String get institutionalRule => ar
+      ? 'المصادر المؤسسية دي مش بتتحسب في العدّ ومش بتتقرا كدليل زي البحث المحكّم.'
+      : 'These institutional sources are not counted and not read as evidence the way a peer-reviewed paper is.';
+  String get gapTitle => ar ? 'الفجوة في الدليل' : 'Evidence gap';
+  String get absenceLine => ar
+      ? 'عدم وجود دليل مش دليل على عدم الوجود. إحنا بنقول اللي لقيناه واللي ملقيناهوش، مش أكتر.'
+      : 'Absence of evidence is not evidence of absence. We report what we found and what we did not, nothing more.';
 }
 
 class Quote {
@@ -83,7 +94,7 @@ class Quote {
 }
 
 class SourceItem {
-  final String doi, title, journal, year, url, label;
+  final String doi, title, journal, year, url, label, bucket;
   final List<String> studyType;
   final bool isPreprint;
   final int citedBy;
@@ -99,6 +110,7 @@ class SourceItem {
     required this.year,
     required this.url,
     required this.label,
+    required this.bucket,
     required this.studyType,
     required this.isPreprint,
     required this.citedBy,
@@ -119,11 +131,28 @@ class Coverage {
       this.assumesNoteAr, this.countingNoteAr);
 }
 
+class InstItem {
+  final String title, publisher, url, year, noteAr;
+  InstItem(this.title, this.publisher, this.url, this.year, this.noteAr);
+}
+
+class GapInfo {
+  final List<String> statements;
+  final int queries, direct, reviews, opposing, related, institutional;
+  final List<String> databases;
+  final String date;
+  GapInfo(this.statements, this.queries, this.direct, this.reviews,
+      this.opposing, this.related, this.institutional, this.databases, this.date);
+}
+
 class SubQ {
   final String id, questionAr, questionEn;
   final Coverage coverage;
   final List<SourceItem> sources;
-  SubQ(this.id, this.questionAr, this.questionEn, this.coverage, this.sources);
+  final List<InstItem> institutional;
+  final GapInfo? gap;
+  SubQ(this.id, this.questionAr, this.questionEn, this.coverage, this.sources,
+      this.institutional, this.gap);
 }
 
 class LabelDef {
@@ -232,12 +261,59 @@ SubQ _parseSub(String id, Map value) {
     _str(cov['counting_note_ar']),
   );
 
+  final institutional = <InstItem>[];
+  final rawInst = value['institutional'];
+  if (rawInst is List) {
+    for (final it in rawInst) {
+      if (it is! Map) continue;
+      institutional.add(InstItem(_str(it['title']), _str(it['publisher']),
+          _str(it['url']), _str(it['year']), _str(it['note_ar'])));
+    }
+  }
+
+  GapInfo? gap;
+  final gapRaw = cov['evidence_gap'];
+  if (gapRaw is Map) {
+    final st = <String>[];
+    final rawSt = gapRaw['statements'];
+    if (rawSt is List) {
+      for (final x in rawSt) {
+        final t = _str(x);
+        if (t.isNotEmpty) st.add(t);
+      }
+    }
+    final dbs = <String>[];
+    final searchedRaw = gapRaw['searched'];
+    if (searchedRaw is Map) {
+      final rawDbs = searchedRaw['databases'];
+      if (rawDbs is List) {
+        for (final d in rawDbs) {
+          dbs.add(_str(d));
+        }
+      }
+    }
+    final searchedMap = searchedRaw is Map ? searchedRaw : const <String, dynamic>{};
+    gap = GapInfo(
+      st,
+      _int(searchedMap['queries']),
+      _int(gapRaw['direct_count']),
+      _int(gapRaw['systematic_reviews']),
+      _int(gapRaw['opposing_sources']),
+      _int(gapRaw['related_count']),
+      _int(gapRaw['institutional_count']),
+      dbs,
+      _str(searchedMap['date']),
+    );
+  }
+
   return SubQ(
     id,
     _str(value['question_ar']),
     _str(value['question_en']),
     coverage,
     sources,
+    institutional,
+    gap,
   );
 }
 
@@ -279,6 +355,7 @@ SourceItem _parseSource(Map x) {
     year: _str(x['year']),
     url: _str(x['url']),
     label: label.isEmpty ? 'mixed' : label,
+    bucket: _str(x['bucket']).isEmpty ? 'direct' : _str(x['bucket']),
     studyType: types,
     isPreprint: x['is_preprint'] == true,
     citedBy: _int(x['cited_by']),
@@ -928,6 +1005,8 @@ class _SubQBlock extends StatelessWidget {
       if (v > maxCount) maxCount = v;
     }
     final orderedKeys = ['supports', 'contradicts', 'mixed', 'no_position', 'assumes'];
+    final directSources = sub.sources.where((x) => x.bucket != 'related').toList();
+    final relatedSources = sub.sources.where((x) => x.bucket == 'related').toList();
     final qSupports = cov.quotePositions['supports'] ?? 0;
     final qAgainst = cov.quotePositions['contradicts'] ?? 0;
     final qMixed = cov.quotePositions['mixed'] ?? 0;
@@ -985,6 +1064,7 @@ class _SubQBlock extends StatelessWidget {
             style: const TextStyle(fontSize: 12, color: kMuted, height: 1.6),
           ),
         ],
+        if (sub.gap != null) GapPanel(gap: sub.gap!, strings: s),
         if (cov.oppositionNoteAr.isNotEmpty) ...[
           const SizedBox(height: 16),
           Container(
@@ -1005,7 +1085,21 @@ class _SubQBlock extends StatelessWidget {
         ],
         const SizedBox(height: 26),
         SectionLabel(s.strongest),
-        ...sub.sources.map((x) => QuoteCard(item: x, strings: s, pack: pack)),
+        if (directSources.isNotEmpty) ...[
+          BucketLabel(s.ar ? 'دليل مباشر' : 'Direct evidence', s.ar ? 'بيجاوب على السؤال نفسه' : 'answers this question'),
+          ...directSources.map((x) => QuoteCard(item: x, strings: s, pack: pack)),
+        ],
+        if (relatedSources.isNotEmpty) ...[
+          BucketLabel(s.ar ? 'دليل قريب' : 'Related evidence', s.ar ? 'بيتكلم في حاجة قريبة، مش السؤال نفسه' : 'nearby, not the same question'),
+          ...relatedSources.map((x) => QuoteCard(item: x, strings: s, pack: pack)),
+        ],
+        SectionLabel(s.institutionalSection),
+        if (sub.institutional.isEmpty)
+          Text(s.noInstitutional, style: const TextStyle(fontSize: 14, height: 1.8, color: kMuted))
+        else ...[
+          for (final it in sub.institutional) InstitutionalCard(item: it, strings: s),
+          Text(s.institutionalRule, style: const TextStyle(fontSize: 12.5, height: 1.7, color: kMuted)),
+        ],
         const SizedBox(height: 10),
         SectionLabel(s.conflict),
         _ConflictBlock(sub: sub, pack: pack, strings: s),
@@ -1212,11 +1306,134 @@ class AboutScreen extends StatelessWidget {
               const SizedBox(height: 28),
               const Rule(),
               const SizedBox(height: 12),
-              const Text('0.1.0 · build 1',
+              const Text('0.2.0 · build 2',
                   style: TextStyle(fontSize: 12, color: kMuted, letterSpacing: 0.4)),
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+
+class BucketLabel extends StatelessWidget {
+  final String title;
+  final String subtitle;
+  const BucketLabel(this.title, this.subtitle, {super.key});
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10, top: 4),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(title,
+              style: const TextStyle(
+                  fontSize: 15, fontWeight: FontWeight.w700, color: kInk)),
+          const SizedBox(height: 2),
+          Text(subtitle,
+              style: const TextStyle(fontSize: 12.5, color: kMuted)),
+        ],
+      ),
+    );
+  }
+}
+
+class GapPanel extends StatelessWidget {
+  final GapInfo gap;
+  final Strings strings;
+  const GapPanel({super.key, required this.gap, required this.strings});
+
+  @override
+  Widget build(BuildContext context) {
+    final s = strings;
+    final parts = <String>[];
+    parts.add(num_(gap.direct, s.ar) + ' ' + (s.ar ? 'مصدر مباشر' : 'direct'));
+    parts.add(num_(gap.related, s.ar) + ' ' + (s.ar ? 'قريب' : 'related'));
+    parts.add(num_(gap.institutional, s.ar) + ' ' + (s.ar ? 'مؤسسي' : 'institutional'));
+    final counts = parts.join(' · ');
+    final searchedLine = s.ar
+        ? 'بحثنا: ' + num_(gap.queries, true) + ' استعلام على ' + gap.databases.join('، ') + (gap.date.isEmpty ? '' : ' بتاريخ ' + gap.date) + '.'
+        : 'Searched: ' + gap.queries.toString() + ' queries across ' + gap.databases.join(', ') + (gap.date.isEmpty ? '' : ' on ' + gap.date) + '.';
+    return Container(
+      margin: const EdgeInsets.only(top: 18, bottom: 4),
+      padding: const EdgeInsets.fromLTRB(14, 13, 14, 13),
+      decoration: BoxDecoration(
+        color: kCard,
+        border: Border(right: BorderSide(color: kInk, width: 3)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(s.gapTitle,
+              style: const TextStyle(
+                  fontSize: 15, fontWeight: FontWeight.w700, color: kInk)),
+          const SizedBox(height: 8),
+          Text(counts,
+              style: const TextStyle(fontSize: 13, color: kMuted, letterSpacing: 0.2)),
+          const SizedBox(height: 10),
+          for (final st in gap.statements)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text('— ',
+                      style: TextStyle(fontSize: 14, color: kConflict)),
+                  Expanded(
+                      child: Text(st,
+                          style: const TextStyle(fontSize: 14, height: 1.8))),
+                ],
+              ),
+            ),
+          const SizedBox(height: 4),
+          Text(searchedLine,
+              style: const TextStyle(fontSize: 12, color: kMuted, height: 1.6)),
+          const SizedBox(height: 6),
+          Text(s.absenceLine,
+              style: const TextStyle(fontSize: 12.5, color: kMuted, height: 1.7)),
+        ],
+      ),
+    );
+  }
+}
+
+class InstitutionalCard extends StatelessWidget {
+  final InstItem item;
+  final Strings strings;
+  const InstitutionalCard({super.key, required this.item, required this.strings});
+
+  @override
+  Widget build(BuildContext context) {
+    final s = strings;
+    return Container(
+      margin: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+      decoration: BoxDecoration(
+        border: Border(
+            top: BorderSide(color: kHair),
+            bottom: BorderSide(color: kHair),
+            right: BorderSide(color: kMuted, width: 3)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(item.publisher,
+              style: const TextStyle(fontSize: 12, color: kMuted, letterSpacing: 0.3)),
+          const SizedBox(height: 4),
+          Text(item.title,
+              style: const TextStyle(
+                  fontSize: 15, fontWeight: FontWeight.w600, height: 1.5)),
+          if (s.ar && item.noteAr.isNotEmpty) ...[
+            const SizedBox(height: 6),
+            Text(item.noteAr,
+                style: const TextStyle(fontSize: 13.5, height: 1.8, color: kInk)),
+          ],
+          const SizedBox(height: 6),
+          SelectableText(item.url,
+              style: const TextStyle(fontSize: 11.5, color: kMuted)),
+        ],
       ),
     );
   }

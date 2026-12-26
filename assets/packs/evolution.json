@@ -60,7 +60,37 @@
      "no_position": 2,
      "assumes": 2
     },
-    "counting_note_ar": "العدّ بيتحسب مرتين: مرة لكل مصدر حسب موقفه العام، ومرة لكل اقتباس، لأن مصدر واحد ممكن يحمل اقتباسين في اتجاهين."
+    "counting_note_ar": "العدّ بيتحسب مرتين: مرة لكل مصدر حسب موقفه العام، ومرة لكل اقتباس، لأن مصدر واحد ممكن يحمل اقتباسين في اتجاهين.",
+    "evidence_gap": {
+     "question_ar": "هل البشر والشمبانزي ليهم سلف مشترك؟",
+     "direct_count": 5,
+     "related_count": 2,
+     "institutional_count": 2,
+     "other_count": 0,
+     "systematic_reviews": 2,
+     "opposing_sources": 0,
+     "newest_year": 2026,
+     "oldest_year": 2023,
+     "statements": [
+      "مفيش مصدر محكّم بيرفض الفكرة بشكل صريح. غياب المعارضة مش دليل على الصحة، بس ده اللي طلع من البحث."
+     ],
+     "searched": {
+      "queries": 7,
+      "databases": [
+       "Europe PMC",
+       "OpenAlex",
+       "PubMed",
+       "Crossref"
+      ],
+      "date": "2026-12-26"
+     }
+    },
+    "bucket_counts": {
+     "direct": 3,
+     "related": 2,
+     "institutional": 2,
+     "other": 0
+    }
    },
    "sources": [
     {
@@ -91,7 +121,8 @@
        "label": "assumes"
       }
      ],
-     "reviewed": true
+     "reviewed": true,
+     "bucket": "direct"
     },
     {
      "doi": "10.1126/science.abn6919",
@@ -121,7 +152,8 @@
        "label": "assumes"
       }
      ],
-     "reviewed": true
+     "reviewed": true,
+     "bucket": "direct"
     },
     {
      "doi": "10.5281/zenodo.18176604",
@@ -151,7 +183,8 @@
        "label": "mixed"
       }
      ],
-     "reviewed": true
+     "reviewed": true,
+     "bucket": "direct"
     },
     {
      "doi": "10.20935/acadbiol8310",
@@ -181,7 +214,8 @@
        "label": "no_position"
       }
      ],
-     "reviewed": true
+     "reviewed": true,
+     "bucket": "related"
     },
     {
      "doi": "10.1002/ajpa.70344",
@@ -211,7 +245,24 @@
        "label": "no_position"
       }
      ],
-     "reviewed": true
+     "reviewed": true,
+     "bucket": "related"
+    }
+   ],
+   "institutional": [
+    {
+     "title": "Introduction to Human Evolution",
+     "publisher": "Smithsonian Institution, Human Origins Program",
+     "url": "https://humanorigins.si.edu/education/introduction-human-evolution",
+     "year": "2026",
+     "note_ar": "شرح مؤسسي لخط الزمن البشري وللدليل الحفري والجيني. مش بحث محكّم، فمش بيتحسب كدليل في العدّ."
+    },
+    {
+     "title": "Human evolution",
+     "publisher": "University of California, Berkeley, Understanding Evolution",
+     "url": "https://evolution.berkeley.edu/human-evolution/",
+     "year": "",
+     "note_ar": "شرح تعليمي جامعي للسلف المشترك بين الإنسان والقرود. مش بحث محكّم."
     }
    ]
   },
@@ -236,7 +287,37 @@
      "no_position": 0,
      "assumes": 0
     },
-    "counting_note_ar": "العدّ بيتحسب مرتين: مرة لكل مصدر حسب موقفه العام، ومرة لكل اقتباس، لأن مصدر واحد ممكن يحمل اقتباسين في اتجاهين."
+    "counting_note_ar": "العدّ بيتحسب مرتين: مرة لكل مصدر حسب موقفه العام، ومرة لكل اقتباس، لأن مصدر واحد ممكن يحمل اقتباسين في اتجاهين.",
+    "evidence_gap": {
+     "question_ar": "الانفصال بين سلالة الإنسان والشمبانزي كان امتى؟",
+     "direct_count": 4,
+     "related_count": 0,
+     "institutional_count": 0,
+     "other_count": 0,
+     "systematic_reviews": 2,
+     "opposing_sources": 0,
+     "newest_year": 2026,
+     "oldest_year": 2026,
+     "statements": [
+      "مفيش مصدر محكّم بيرفض الفكرة بشكل صريح. غياب المعارضة مش دليل على الصحة، بس ده اللي طلع من البحث."
+     ],
+     "searched": {
+      "queries": 4,
+      "databases": [
+       "Europe PMC",
+       "OpenAlex",
+       "PubMed",
+       "Crossref"
+      ],
+      "date": "2026-12-26"
+     }
+    },
+    "bucket_counts": {
+     "direct": 4,
+     "related": 0,
+     "institutional": 0,
+     "other": 0
+    }
    },
    "sources": [
     {
@@ -277,7 +358,8 @@
        "label": "mixed"
       }
      ],
-     "reviewed": true
+     "reviewed": true,
+     "bucket": "direct"
     },
     {
      "doi": "10.1093/genetics/iyag271",
@@ -312,7 +394,8 @@
        "label": "mixed"
       }
      ],
-     "reviewed": true
+     "reviewed": true,
+     "bucket": "direct"
     },
     {
      "doi": "10.1016/j.gde.2026.102567",
@@ -342,7 +425,8 @@
        "label": "mixed"
       }
      ],
-     "reviewed": true
+     "reviewed": true,
+     "bucket": "direct"
     },
     {
      "doi": "10.1017/ext.2026.10018",
@@ -372,7 +456,8 @@
        "label": "supports"
       }
      ],
-     "reviewed": true
+     "reviewed": true,
+     "bucket": "direct"
     }
    ]
   }
@@ -399,5 +484,163 @@
    "crossref resolution + retraction/expression-of-concern",
    "verbatim quote substring match"
   ]
+ },
+ "levels": {
+  "built_at": "2026-12-26",
+  "levels": [
+   {
+    "n": 1,
+    "name_ar": "فهرس علمي",
+    "sources": [
+     "Europe PMC",
+     "OpenAlex",
+     "Crossref",
+     "PubMed"
+    ],
+    "used": true
+   },
+   {
+    "n": 2,
+    "name_ar": "نص كامل ونسخ مفتوحة",
+    "sources": [
+     "Semantic Scholar",
+     "Unpaywall"
+    ],
+    "used": true,
+    "note_ar": "Semantic Scholar كان محدود المعدل وقت البناء، فمش كل الاستعلامات رجعت منه. CORE محتاج مفتاح API ومستخدمش."
+   },
+   {
+    "n": 3,
+    "name_ar": "تحقق",
+    "sources": [
+     "Crossref",
+     "Retraction Watch"
+    ],
+    "used": true
+   },
+   {
+    "n": 4,
+    "name_ar": "مصادر أوسع",
+    "sources": [
+     "تقارير مؤسسية",
+     "كتابة تفسيرية"
+    ],
+    "used": false,
+    "note_ar": "المصادر المؤسسية بتتضاف لوحدها ومابتتحسبش كدليل بنفس درجة البحث المحكّم."
+   }
+  ],
+  "searches": [
+   {
+    "subquestion": "sq1-common-ancestor",
+    "bucket": "direct",
+    "query": "phylogenomic great ape species tree human chimpanzee genome-wide",
+    "hits": {
+     "europepmc": 19,
+     "pubmed": 3,
+     "semantic_scholar": "unavailable: HTTP Error 429: "
+    }
+   },
+   {
+    "subquestion": "sq1-common-ancestor",
+    "bucket": "direct",
+    "query": "human chimpanzee genome sequence comparison similarity review",
+    "hits": {
+     "europepmc": 25,
+     "pubmed": 10,
+     "semantic_scholar": "unavailable: semantic scholar unavailable (rate limit"
+    }
+   },
+   {
+    "subquestion": "sq1-common-ancestor",
+    "bucket": "direct",
+    "query": "critique common descent human ape phylogenetic species tree challenge",
+    "hits": {
+     "europepmc": 12,
+     "pubmed": 0,
+     "semantic_scholar": "unavailable: semantic scholar unavailable (rate limit"
+    }
+   },
+   {
+    "subquestion": "sq1-common-ancestor",
+    "bucket": "direct",
+    "query": "evidence for human evolution common descent review genetics fossil record",
+    "hits": {
+     "europepmc": 25,
+     "pubmed": 0,
+     "semantic_scholar": "unavailable: semantic scholar unavailable (rate limit"
+    }
+   },
+   {
+    "subquestion": "sq1-common-ancestor",
+    "bucket": "direct",
+    "query": "human origins paleoanthropology consensus review",
+    "hits": {
+     "europepmc": 25,
+     "pubmed": 0,
+     "semantic_scholar": "unavailable: semantic scholar unavailable (rate limit"
+    }
+   },
+   {
+    "subquestion": "sq1-common-ancestor",
+    "bucket": "related",
+    "query": "comparative genomics human chimpanzee shared derived traits",
+    "hits": {
+     "europepmc": 25,
+     "pubmed": "error: HTTP Error 429: Too Many Requests",
+     "semantic_scholar": "unavailable: semantic scholar unavailable (rate limit"
+    }
+   },
+   {
+    "subquestion": "sq1-common-ancestor",
+    "bucket": "related",
+    "query": "systematic review evidence human evolution fossil genetic",
+    "hits": {
+     "europepmc": 25,
+     "pubmed": 0,
+     "semantic_scholar": "unavailable: semantic scholar unavailable (rate limit"
+    }
+   },
+   {
+    "subquestion": "sq2-divergence-time",
+    "bucket": "direct",
+    "query": "Pan-Homo divergence time estimate molecular clock hominin chimpanzee",
+    "hits": {
+     "europepmc": 25,
+     "pubmed": 0,
+     "semantic_scholar": "unavailable: semantic scholar unavailable (rate limit"
+    }
+   },
+   {
+    "subquestion": "sq2-divergence-time",
+    "bucket": "direct",
+    "query": "human chimpanzee split date uncertainty calibration fossil Bayesian",
+    "hits": {
+     "europepmc": 25,
+     "pubmed": 0,
+     "semantic_scholar": "unavailable: semantic scholar unavailable (rate limit"
+    }
+   },
+   {
+    "subquestion": "sq2-divergence-time",
+    "bucket": "direct",
+    "query": "Pan-Homo divergence revisited timing debate",
+    "hits": {
+     "europepmc": 25,
+     "pubmed": "error: HTTP Error 429: Too Many Requests",
+     "semantic_scholar": "unavailable: semantic scholar unavailable (rate limit"
+    }
+   },
+   {
+    "subquestion": "sq2-divergence-time",
+    "bucket": "related",
+    "query": "hominin divergence dating method comparison molecular fossil",
+    "hits": {
+     "europepmc": 25,
+     "pubmed": 1,
+     "semantic_scholar": "unavailable: semantic scholar unavailable (rate limit"
+    }
+   }
+  ],
+  "searches_count": 11
  }
 }

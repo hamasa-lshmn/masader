@@ -55,7 +55,37 @@
      "no_position": 3,
      "assumes": 0
     },
-    "counting_note_ar": "العدّ بيتحسب مرتين: مرة لكل مصدر حسب موقفه العام، ومرة لكل اقتباس، لأن مصدر واحد ممكن يحمل اقتباسين في اتجاهين."
+    "counting_note_ar": "العدّ بيتحسب مرتين: مرة لكل مصدر حسب موقفه العام، ومرة لكل اقتباس، لأن مصدر واحد ممكن يحمل اقتباسين في اتجاهين.",
+    "evidence_gap": {
+     "question_ar": "هل شرب القهوة مرتبط بزيادة خطر أمراض القلب والأوعية؟",
+     "direct_count": 7,
+     "related_count": 3,
+     "institutional_count": 2,
+     "other_count": 0,
+     "systematic_reviews": 5,
+     "opposing_sources": 2,
+     "newest_year": 2026,
+     "oldest_year": 2013,
+     "statements": [
+      "التغطية على السؤال ده كويسة: 7 مصادر مباشرة مراجَعة، منهم 5 مراجعة منهجية أو تحليل مجمّع، و2 مصدر بيعارض. ده وصف للي لقيناه، مش حكم على صحة الفكرة."
+     ],
+     "searched": {
+      "queries": 9,
+      "databases": [
+       "Europe PMC",
+       "OpenAlex",
+       "PubMed",
+       "Crossref"
+      ],
+      "date": "2026-12-26"
+     }
+    },
+    "bucket_counts": {
+     "direct": 4,
+     "related": 3,
+     "institutional": 2,
+     "other": 0
+    }
    },
    "sources": [
     {
@@ -87,7 +117,8 @@
        "label": "contradicts"
       }
      ],
-     "reviewed": true
+     "reviewed": true,
+     "bucket": "direct"
     },
     {
      "doi": "10.1186/s12872-026-05693-0",
@@ -123,7 +154,8 @@
        "label": "contradicts"
       }
      ],
-     "reviewed": true
+     "reviewed": true,
+     "bucket": "direct"
     },
     {
      "doi": "10.1002/fsn3.72700",
@@ -154,7 +186,8 @@
        "label": "no_position"
       }
      ],
-     "reviewed": true
+     "reviewed": true,
+     "bucket": "related"
     },
     {
      "doi": "10.1002/hsr2.72580",
@@ -185,7 +218,8 @@
        "label": "no_position"
       }
      ],
-     "reviewed": true
+     "reviewed": true,
+     "bucket": "related"
     },
     {
      "doi": "10.3390/nu18234049",
@@ -216,7 +250,8 @@
        "label": "no_position"
       }
      ],
-     "reviewed": true
+     "reviewed": true,
+     "bucket": "related"
     },
     {
      "doi": "10.1161/jaha.126.052262",
@@ -248,7 +283,8 @@
        "label": "contradicts"
       }
      ],
-     "reviewed": true
+     "reviewed": true,
+     "bucket": "direct"
     },
     {
      "doi": "10.1007/s00394-026-04023-6",
@@ -280,7 +316,24 @@
        "label": "mixed"
       }
      ],
-     "reviewed": true
+     "reviewed": true,
+     "bucket": "direct"
+    }
+   ],
+   "institutional": [
+    {
+     "title": "Scientific Opinion on the safety of caffeine",
+     "publisher": "European Food Safety Authority (EFSA)",
+     "url": "https://www.efsa.europa.eu/en/efsajournal/pub/4102",
+     "year": "2015",
+     "note_ar": "تقييم مخاطر مؤسسي للكافيين: حدود الاستهلاك اليومي للبالغين. مش بحث محكّم، بس جهة تنظيمية."
+    },
+    {
+     "title": "Caffeine and Cardiovascular Disease: A Scientific Statement",
+     "publisher": "American Heart Association",
+     "url": "https://www.ahajournals.org/doi/full/10.1161/CIR.0000000000001454",
+     "year": "2026",
+     "note_ar": "بيان علمي لجمعية القلب الأمريكية عن الكافيين وأمراض القلب. ده بيان جمعية، مش دراسة أصلية."
     }
    ]
   }
@@ -303,5 +356,143 @@
    "crossref retraction check",
    "verbatim substring"
   ]
+ },
+ "levels": {
+  "built_at": "2026-12-26",
+  "levels": [
+   {
+    "n": 1,
+    "name_ar": "فهرس علمي",
+    "sources": [
+     "Europe PMC",
+     "OpenAlex",
+     "Crossref",
+     "PubMed"
+    ],
+    "used": true
+   },
+   {
+    "n": 2,
+    "name_ar": "نص كامل ونسخ مفتوحة",
+    "sources": [
+     "Semantic Scholar",
+     "Unpaywall"
+    ],
+    "used": true,
+    "note_ar": "Semantic Scholar كان محدود المعدل وقت البناء، فمش كل الاستعلامات رجعت منه. CORE محتاج مفتاح API ومستخدمش."
+   },
+   {
+    "n": 3,
+    "name_ar": "تحقق",
+    "sources": [
+     "Crossref",
+     "Retraction Watch"
+    ],
+    "used": true
+   },
+   {
+    "n": 4,
+    "name_ar": "مصادر أوسع",
+    "sources": [
+     "تقارير مؤسسية",
+     "كتابة تفسيرية"
+    ],
+    "used": false,
+    "note_ar": "المصادر المؤسسية بتتضاف لوحدها ومابتتحسبش كدليل بنفس درجة البحث المحكّم."
+   }
+  ],
+  "searches": [
+   {
+    "subquestion": "sq1-cvd",
+    "bucket": "direct",
+    "query": "coffee consumption cardiovascular disease risk cohort study",
+    "hits": {
+     "europepmc": 25,
+     "pubmed": 20,
+     "semantic_scholar": 5
+    }
+   },
+   {
+    "subquestion": "sq1-cvd",
+    "bucket": "direct",
+    "query": "coffee consumption cardiovascular mortality no association protective",
+    "hits": {
+     "europepmc": 25,
+     "pubmed": 20,
+     "semantic_scholar": "unavailable: HTTP Error 429: "
+    }
+   },
+   {
+    "subquestion": "sq1-cvd",
+    "bucket": "direct",
+    "query": "coffee cardiovascular health systematic review meta-analysis dose response",
+    "hits": {
+     "europepmc": 25,
+     "pubmed": 8,
+     "semantic_scholar": "unavailable: HTTP Error 429: "
+    }
+   },
+   {
+    "subquestion": "sq1-cvd",
+    "bucket": "direct",
+    "query": "coffee consumption hypertension blood pressure randomized trial effect",
+    "hits": {
+     "europepmc": 25,
+     "pubmed": 20,
+     "semantic_scholar": "unavailable: HTTP Error 429: "
+    }
+   },
+   {
+    "subquestion": "sq1-cvd",
+    "bucket": "direct",
+    "query": "coffee myocardial infarction risk case-control study",
+    "hits": {
+     "europepmc": 25,
+     "pubmed": 20,
+     "semantic_scholar": "unavailable: HTTP Error 429: "
+    }
+   },
+   {
+    "subquestion": "sq1-cvd",
+    "bucket": "direct",
+    "query": "coffee atrial fibrillation arrhythmia risk cohort",
+    "hits": {
+     "europepmc": 25,
+     "pubmed": 18,
+     "semantic_scholar": 5
+    }
+   },
+   {
+    "subquestion": "sq1-cvd",
+    "bucket": "direct",
+    "query": "caffeine blood pressure hypertension effect meta-analysis",
+    "hits": {
+     "europepmc": 25,
+     "pubmed": 7,
+     "semantic_scholar": 5
+    }
+   },
+   {
+    "subquestion": "sq1-cvd",
+    "bucket": "related",
+    "query": "coffee caffeine blood pressure hypertension mechanism",
+    "hits": {
+     "europepmc": 25,
+     "pubmed": 13,
+     "semantic_scholar": "unavailable: HTTP Error 429: "
+    }
+   },
+   {
+    "subquestion": "sq1-cvd",
+    "bucket": "related",
+    "query": "coffee consumption mortality systematic review dose response",
+    "hits": {
+     "europepmc": 25,
+     "pubmed": 11,
+     "semantic_scholar": "unavailable: HTTP Error 429: "
+    }
+   }
+  ],
+  "searches_count": 9
  }
 }
