@@ -2,8 +2,10 @@
  "schema_version": "0.1",
  "claim_id": "evolution",
  "claim_ar": "ناس بيقولو التطور أساس الإنسان",
+ "claim_en": "Evolution is the basis of human origins",
  "claim_checkable": false,
  "claim_note_ar": "الجملة دي مش سؤال ينفع نتحقق منه زي ما هي، فالتطبيق بيسأل سؤالين أضيق بدل ما يدّي رأي.",
+ "claim_note_en": "This phrasing is too broad to verify as stated, so the app checks two narrower questions instead of giving an opinion.",
  "narrowed_questions": [
   {
    "id": "sq1-common-ancestor",
@@ -19,23 +21,33 @@
  "labels": {
   "supports": {
    "ar": "يدعم",
-   "def_ar": "المصدر بيقول الموقف ده صريح"
+   "en": "Supports",
+   "def_ar": "المصدر بيقول الموقف ده صريح",
+   "def_en": "The source explicitly supports this position"
   },
   "contradicts": {
    "ar": "يعارض",
-   "def_ar": "المصدر بيقول العكس صريح"
+   "en": "Contradicts",
+   "def_ar": "المصدر بيقول العكس صريح",
+   "def_en": "The source explicitly contradicts this position"
   },
   "mixed": {
    "ar": "مختلط",
-   "def_ar": "بيأيد جزء وبيعترض على جزء، أو بيدي نتيجة مش حاسمة"
+   "en": "Mixed",
+   "def_ar": "بيأيد جزء وبيعترض على جزء، أو بيدي نتيجة مش حاسمة",
+   "def_en": "Supports part and contradicts part, or gives an inconclusive result"
   },
   "no_position": {
    "ar": "مالوش موقف",
-   "def_ar": "المصدر بيتكلم في حاجة تانية خالص"
+   "en": "No position",
+   "def_ar": "المصدر بيتكلم في حاجة تانية خالص",
+   "def_en": "The source addresses a different outcome"
   },
   "assumes": {
    "ar": "بيفترضه",
-   "def_ar": "المصدر بيعتبر الحاجة دي مسلّمة من غير ما يناقشها"
+   "en": "Assumes",
+   "def_ar": "المصدر بيعتبر الحاجة دي مسلّمة من غير ما يناقشها",
+   "def_en": "The source treats the premise as a given without debating it"
   }
  },
  "subquestions": {
@@ -52,7 +64,9 @@
     },
     "opposition_state": "none_found_in_peer_review",
     "opposition_note_ar": "دوّرنا في ٥ استعلامات على أي بحث محكّم بيرفض الفكرة، ومفيش ولا واحد طلع. اللي طلع بحث واحد على Zenodo (مش محكّم) وبينتقد الإطار التفسيري مش أصل الفكرة.",
+    "opposition_note_en": "We ran 5 queries looking for any peer-reviewed paper rejecting common ancestry and found none. The closest match is a single non-peer-reviewed Zenodo preprint that critiques the explanatory framework rather than biological continuity itself.",
     "assumes_note_ar": "أغلب الأبحاث مابتجادلش السؤال ده أصلاً، بتفترضه وتبني عليه. ده نفسه نتيجة: الإجماع مش مدوّن كجدال.",
+    "assumes_note_en": "Most peer-reviewed papers do not debate this question; they assume it and build on it. That itself is a finding: consensus is rarely argued from scratch.",
     "quote_positions": {
      "supports": 0,
      "contradicts": 0,
@@ -63,16 +77,22 @@
     "counting_note_ar": "العدّ بيتحسب مرتين: مرة لكل مصدر حسب موقفه العام، ومرة لكل اقتباس، لأن مصدر واحد ممكن يحمل اقتباسين في اتجاهين.",
     "evidence_gap": {
      "question_ar": "هل البشر والشمبانزي ليهم سلف مشترك؟",
-     "direct_count": 5,
+     "question_en": "Do humans and chimpanzees share a common ancestor?",
+     "direct_count": 3,
      "related_count": 2,
      "institutional_count": 2,
      "other_count": 0,
-     "systematic_reviews": 2,
+     "systematic_reviews": 0,
      "opposing_sources": 0,
      "newest_year": 2026,
      "oldest_year": 2023,
      "statements": [
+      "في ٣ مصادر مباشرة مراجَعة (و٢ قريب)، ومفيش بينهم مراجعة منهجية أو تحليل مجمّع؛ أغلب الأبحاث بتفترض السلف المشترك كمسلّمة وتبني عليه.",
       "مفيش مصدر محكّم بيرفض الفكرة بشكل صريح. غياب المعارضة مش دليل على الصحة، بس ده اللي طلع من البحث."
+     ],
+     "statements_en": [
+      "There are 3 direct reviewed sources (plus 2 related), with no systematic review or meta-analysis among them; most peer-reviewed papers treat common ancestry as an established premise.",
+      "No peer-reviewed source explicitly rejects the premise. Absence of opposition is not proof of truth, only what the search returned."
      ],
      "searched": {
       "queries": 7,
@@ -100,7 +120,9 @@
      "year": "2026",
      "date": "2026",
      "url": "https://doi.org/10.1017/ext.2026.10018",
-     "study_type": "research article",
+     "study_type": [
+      "research article"
+     ],
      "is_preprint": false,
      "cited_by": 0,
      "retraction_check": {
@@ -109,7 +131,7 @@
       "checked_at": "2026-12-26T01:15:00+02:00"
      },
      "rubric": {
-      "design_rank": 4,
+      "design_rank": 3,
       "design_label": "research article"
      },
      "label": "assumes",
@@ -131,7 +153,9 @@
      "year": "2023",
      "date": "2023",
      "url": "https://doi.org/10.1126/science.abn6919",
-     "study_type": "review",
+     "study_type": [
+      "review"
+     ],
      "is_preprint": false,
      "cited_by": 209,
      "retraction_check": {
@@ -140,7 +164,7 @@
       "checked_at": "2026-12-26T01:15:00+02:00"
      },
      "rubric": {
-      "design_rank": 3,
+      "design_rank": 4,
       "design_label": "review"
      },
      "label": "assumes",
@@ -162,7 +186,9 @@
      "year": "2026",
      "date": "2026",
      "url": "https://doi.org/10.5281/zenodo.18176604",
-     "study_type": "preprint",
+     "study_type": [
+      "preprint"
+     ],
      "is_preprint": true,
      "cited_by": 0,
      "retraction_check": {
@@ -171,7 +197,7 @@
       "checked_at": "2026-12-26T01:15:00+02:00"
      },
      "rubric": {
-      "design_rank": 1,
+      "design_rank": 0,
       "design_label": "preprint (not peer reviewed)"
      },
      "label": "mixed",
@@ -193,7 +219,9 @@
      "year": "2026",
      "date": "2026",
      "url": "https://doi.org/10.20935/acadbiol8310",
-     "study_type": "research article",
+     "study_type": [
+      "research article"
+     ],
      "is_preprint": false,
      "cited_by": 0,
      "retraction_check": {
@@ -202,7 +230,7 @@
       "checked_at": "2026-12-26T01:15:00+02:00"
      },
      "rubric": {
-      "design_rank": 4,
+      "design_rank": 3,
       "design_label": "research article"
      },
      "label": "no_position",
@@ -224,7 +252,9 @@
      "year": "2026",
      "date": "2026",
      "url": "https://doi.org/10.1002/ajpa.70344",
-     "study_type": "review",
+     "study_type": [
+      "review"
+     ],
      "is_preprint": false,
      "cited_by": 0,
      "retraction_check": {
@@ -233,7 +263,7 @@
       "checked_at": "2026-12-26T01:15:00+02:00"
      },
      "rubric": {
-      "design_rank": 3,
+      "design_rank": 4,
       "design_label": "review"
      },
      "label": "no_position",
@@ -255,14 +285,16 @@
      "publisher": "Smithsonian Institution, Human Origins Program",
      "url": "https://humanorigins.si.edu/education/introduction-human-evolution",
      "year": "2026",
-     "note_ar": "شرح مؤسسي لخط الزمن البشري وللدليل الحفري والجيني. مش بحث محكّم، فمش بيتحسب كدليل في العدّ."
+     "note_ar": "شرح مؤسسي لخط الزمن البشري وللدليل الحفري والجيني. مش بحث محكّم، فمش بيتحسب كدليل في العدّ.",
+     "note_en": "Institutional overview of the human timeline and fossil/genetic evidence. Not a peer-reviewed paper, so excluded from counts."
     },
     {
      "title": "Human evolution",
      "publisher": "University of California, Berkeley, Understanding Evolution",
      "url": "https://evolution.berkeley.edu/human-evolution/",
      "year": "",
-     "note_ar": "شرح تعليمي جامعي للسلف المشترك بين الإنسان والقرود. مش بحث محكّم."
+     "note_ar": "شرح تعليمي جامعي للسلف المشترك بين الإنسان والقرود. مش بحث محكّم.",
+     "note_en": "University educational overview of common ancestry between humans and other apes. Not a peer-reviewed paper."
     }
    ]
   },
@@ -271,15 +303,17 @@
     "sources_found": 98,
     "sources_reviewed": 4,
     "positions": {
-     "supports": 2,
+     "supports": 1,
      "contradicts": 0,
-     "mixed": 2,
+     "mixed": 3,
      "no_position": 0,
      "assumes": 0
     },
     "opposition_state": "no_single_answer",
     "opposition_note_ar": "مفيش إجماع على تاريخ واحد: التقديرات المنشورة بين ١٩٦٧ و٢٠٢٣ بتتراوح من ١.٣ مليون لـ١٠.٩٥ مليون سنة، والمراجعة اللي جمعت ٢٠٢ تقدير بتطلع نتيجة مجمّعة ٧.٢٨–٨.٦٩ مليون سنة.",
+    "opposition_note_en": "There is no consensus on a single date: published estimates between 1967 and 2023 span 1.3 Ma to 10.95 Ma, and the 2026 Primates meta-analysis compiling 202 estimates yields a pooled range of 7.28–8.69 Ma.",
     "assumes_note_ar": null,
+    "assumes_note_en": null,
     "quote_positions": {
      "supports": 3,
      "contradicts": 0,
@@ -290,16 +324,20 @@
     "counting_note_ar": "العدّ بيتحسب مرتين: مرة لكل مصدر حسب موقفه العام، ومرة لكل اقتباس، لأن مصدر واحد ممكن يحمل اقتباسين في اتجاهين.",
     "evidence_gap": {
      "question_ar": "الانفصال بين سلالة الإنسان والشمبانزي كان امتى؟",
+     "question_en": "When did the human and chimpanzee lineages split?",
      "direct_count": 4,
      "related_count": 0,
      "institutional_count": 0,
      "other_count": 0,
-     "systematic_reviews": 2,
+     "systematic_reviews": 1,
      "opposing_sources": 0,
      "newest_year": 2026,
      "oldest_year": 2026,
      "statements": [
-      "مفيش مصدر محكّم بيرفض الفكرة بشكل صريح. غياب المعارضة مش دليل على الصحة، بس ده اللي طلع من البحث."
+      "التغطية على السؤال ده فيها ٤ مصادر مباشرة مراجَعة (منها تحليل مجمّع واحد)، بس كلها بتأكد إن مفيش تاريخ واحد متفق عليه والمدى بيتحرك بين حوالي ٦ و٨.٧ مليون سنة."
+     ],
+     "statements_en": [
+      "This question has 4 direct reviewed sources (including 1 meta-analysis), and they show no single agreed date — estimates span roughly 6 to 8.7 Ma."
      ],
      "searched": {
       "queries": 4,
@@ -327,7 +365,9 @@
      "year": "2026",
      "date": "2026",
      "url": "https://doi.org/10.1007/s10329-026-01269-w",
-     "study_type": "review",
+     "study_type": [
+      "systematic review / meta-analysis"
+     ],
      "is_preprint": false,
      "cited_by": 2,
      "retraction_check": {
@@ -336,8 +376,8 @@
       "checked_at": "2026-12-26T01:15:00+02:00"
      },
      "rubric": {
-      "design_rank": 3,
-      "design_label": "review"
+      "design_rank": 6,
+      "design_label": "systematic review / meta-analysis"
      },
      "label": "mixed",
      "label_note_ar": "أقوى مصدر في السؤال ده: مراجعة بتحسب ٢٠٢ تقدير وتطلع نتيجة مجمّعة، وبتوضح إن التقديرات نفسها بتتغير مع الوقت.",
@@ -368,7 +408,9 @@
      "year": "2026",
      "date": "2026",
      "url": "https://doi.org/10.1093/genetics/iyag271",
-     "study_type": "research article",
+     "study_type": [
+      "research article"
+     ],
      "is_preprint": false,
      "cited_by": 4,
      "retraction_check": {
@@ -377,7 +419,7 @@
       "checked_at": "2026-12-26T01:15:00+02:00"
      },
      "rubric": {
-      "design_rank": 4,
+      "design_rank": 3,
       "design_label": "research article"
      },
      "label": "mixed",
@@ -404,7 +446,9 @@
      "year": "2026",
      "date": "2026",
      "url": "https://doi.org/10.1016/j.gde.2026.102567",
-     "study_type": "review",
+     "study_type": [
+      "review"
+     ],
      "is_preprint": false,
      "cited_by": 0,
      "retraction_check": {
@@ -413,7 +457,7 @@
       "checked_at": "2026-12-26T01:15:00+02:00"
      },
      "rubric": {
-      "design_rank": 3,
+      "design_rank": 4,
       "design_label": "review"
      },
      "label": "mixed",
@@ -435,7 +479,9 @@
      "year": "2026",
      "date": "2026",
      "url": "https://doi.org/10.1017/ext.2026.10018",
-     "study_type": "research article",
+     "study_type": [
+      "research article"
+     ],
      "is_preprint": false,
      "cited_by": 0,
      "retraction_check": {
@@ -444,11 +490,11 @@
       "checked_at": "2026-12-26T01:15:00+02:00"
      },
      "rubric": {
-      "design_rank": 4,
+      "design_rank": 3,
       "design_label": "research article"
      },
      "label": "supports",
-     "label_note_ar": "بياخد تاريخ ٦–٧ مليون سنة كمرجع، وده أقدم من النتيجة المجمّعة في المراجعة اللي فوق.",
+     "label_note_ar": "بياخد تاريخ ٦–٧ مليون سنة كمرجع، وده أحدث من النتيجة المجمّعة (٧.٢٨–٨.٦٩ مليون سنة) في مراجعة Primates ٢٠٢٦.",
      "quotes": [
       {
        "en": "Whether the last common ancestor (LCA) of Homo and Pan ( ca. 6-7 Ma) used stone tools is a foundational question in palaeoanthropology.",
@@ -484,163 +530,5 @@
    "crossref resolution + retraction/expression-of-concern",
    "verbatim quote substring match"
   ]
- },
- "levels": {
-  "built_at": "2026-12-26",
-  "levels": [
-   {
-    "n": 1,
-    "name_ar": "فهرس علمي",
-    "sources": [
-     "Europe PMC",
-     "OpenAlex",
-     "Crossref",
-     "PubMed"
-    ],
-    "used": true
-   },
-   {
-    "n": 2,
-    "name_ar": "نص كامل ونسخ مفتوحة",
-    "sources": [
-     "Semantic Scholar",
-     "Unpaywall"
-    ],
-    "used": true,
-    "note_ar": "Semantic Scholar كان محدود المعدل وقت البناء، فمش كل الاستعلامات رجعت منه. CORE محتاج مفتاح API ومستخدمش."
-   },
-   {
-    "n": 3,
-    "name_ar": "تحقق",
-    "sources": [
-     "Crossref",
-     "Retraction Watch"
-    ],
-    "used": true
-   },
-   {
-    "n": 4,
-    "name_ar": "مصادر أوسع",
-    "sources": [
-     "تقارير مؤسسية",
-     "كتابة تفسيرية"
-    ],
-    "used": false,
-    "note_ar": "المصادر المؤسسية بتتضاف لوحدها ومابتتحسبش كدليل بنفس درجة البحث المحكّم."
-   }
-  ],
-  "searches": [
-   {
-    "subquestion": "sq1-common-ancestor",
-    "bucket": "direct",
-    "query": "phylogenomic great ape species tree human chimpanzee genome-wide",
-    "hits": {
-     "europepmc": 19,
-     "pubmed": 3,
-     "semantic_scholar": "unavailable: HTTP Error 429: "
-    }
-   },
-   {
-    "subquestion": "sq1-common-ancestor",
-    "bucket": "direct",
-    "query": "human chimpanzee genome sequence comparison similarity review",
-    "hits": {
-     "europepmc": 25,
-     "pubmed": 10,
-     "semantic_scholar": "unavailable: semantic scholar unavailable (rate limit"
-    }
-   },
-   {
-    "subquestion": "sq1-common-ancestor",
-    "bucket": "direct",
-    "query": "critique common descent human ape phylogenetic species tree challenge",
-    "hits": {
-     "europepmc": 12,
-     "pubmed": 0,
-     "semantic_scholar": "unavailable: semantic scholar unavailable (rate limit"
-    }
-   },
-   {
-    "subquestion": "sq1-common-ancestor",
-    "bucket": "direct",
-    "query": "evidence for human evolution common descent review genetics fossil record",
-    "hits": {
-     "europepmc": 25,
-     "pubmed": 0,
-     "semantic_scholar": "unavailable: semantic scholar unavailable (rate limit"
-    }
-   },
-   {
-    "subquestion": "sq1-common-ancestor",
-    "bucket": "direct",
-    "query": "human origins paleoanthropology consensus review",
-    "hits": {
-     "europepmc": 25,
-     "pubmed": 0,
-     "semantic_scholar": "unavailable: semantic scholar unavailable (rate limit"
-    }
-   },
-   {
-    "subquestion": "sq1-common-ancestor",
-    "bucket": "related",
-    "query": "comparative genomics human chimpanzee shared derived traits",
-    "hits": {
-     "europepmc": 25,
-     "pubmed": "error: HTTP Error 429: Too Many Requests",
-     "semantic_scholar": "unavailable: semantic scholar unavailable (rate limit"
-    }
-   },
-   {
-    "subquestion": "sq1-common-ancestor",
-    "bucket": "related",
-    "query": "systematic review evidence human evolution fossil genetic",
-    "hits": {
-     "europepmc": 25,
-     "pubmed": 0,
-     "semantic_scholar": "unavailable: semantic scholar unavailable (rate limit"
-    }
-   },
-   {
-    "subquestion": "sq2-divergence-time",
-    "bucket": "direct",
-    "query": "Pan-Homo divergence time estimate molecular clock hominin chimpanzee",
-    "hits": {
-     "europepmc": 25,
-     "pubmed": 0,
-     "semantic_scholar": "unavailable: semantic scholar unavailable (rate limit"
-    }
-   },
-   {
-    "subquestion": "sq2-divergence-time",
-    "bucket": "direct",
-    "query": "human chimpanzee split date uncertainty calibration fossil Bayesian",
-    "hits": {
-     "europepmc": 25,
-     "pubmed": 0,
-     "semantic_scholar": "unavailable: semantic scholar unavailable (rate limit"
-    }
-   },
-   {
-    "subquestion": "sq2-divergence-time",
-    "bucket": "direct",
-    "query": "Pan-Homo divergence revisited timing debate",
-    "hits": {
-     "europepmc": 25,
-     "pubmed": "error: HTTP Error 429: Too Many Requests",
-     "semantic_scholar": "unavailable: semantic scholar unavailable (rate limit"
-    }
-   },
-   {
-    "subquestion": "sq2-divergence-time",
-    "bucket": "related",
-    "query": "hominin divergence dating method comparison molecular fossil",
-    "hits": {
-     "europepmc": 25,
-     "pubmed": 1,
-     "semantic_scholar": "unavailable: semantic scholar unavailable (rate limit"
-    }
-   }
-  ],
-  "searches_count": 11
  }
 }

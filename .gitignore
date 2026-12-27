@@ -1,0 +1,23 @@
+# Flutter / Dart build & tooling outputs
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+.pub-cache/
+.pub/
+build/
+pubspec.lock
+
+# Generated Android scaffold & downloaded OFL fonts (built/fetched in CI)
+/android/
+assets/fonts/
+
+# Logs & temporary files
+*.log
+diagnostics.log
+.DS_Store
+
+# IDE files
+.idea/
+.vscode/
+*.iml
