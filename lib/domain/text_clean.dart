@@ -76,7 +76,15 @@ List<String> splitSentences(String text) {
   var start = 0;
   for (var i = 0; i < text.length - 1; i++) {
     final ch = text[i];
-    if ((ch == '.' || ch == '!' || ch == '?') && text[i + 1] == ' ') {
+    final next = text[i + 1];
+    if (ch == '\n') {
+      final piece = text.substring(start, i).trim();
+      if (piece.isNotEmpty) out.add(piece);
+      start = i + 1;
+      continue;
+    }
+    if ((ch == '.' || ch == '!' || ch == '?' || ch == '؟' || ch == '؛') &&
+        (next == ' ' || next == '\n')) {
       if (ch == '.') {
         final soFar = text.substring(start, i + 1);
         if (_abbrevEnding.hasMatch(soFar)) continue;

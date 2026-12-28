@@ -248,8 +248,8 @@ class LiveResultView extends StatelessWidget {
                 ),
               Text(
                 ar
-                    ? 'بحثنا: استعلام واحد على Europe PMC وOpenAlex وCrossref بتاريخ ${result.date}.'
-                    : 'Searched: one query across Europe PMC, OpenAlex and Crossref on ${result.date}.',
+                    ? 'بحثنا في: ${result.searchedProviders.join('، ')} بتاريخ ${result.date}.'
+                    : 'Searched: ${result.searchedProviders.join(', ')} on ${result.date}.',
                 style: const TextStyle(
                   fontSize: 12,
                   color: kMuted,

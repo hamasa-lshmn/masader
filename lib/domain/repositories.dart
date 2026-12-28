@@ -17,9 +17,14 @@ class EvidenceFetchException implements Exception {
   String toString() => 'EvidenceFetchException: $message';
 }
 
-/// Searches external scientific indexes and returns verified verbatim excerpts.
+/// Searches external reference, heritage, and scientific indexes and returns
+/// verified verbatim excerpts.
 abstract interface class EvidenceSource {
-  Future<LiveResult> search(String query);
+  Future<LiveResult> search(
+    String query, {
+    LiveScope scope = LiveScope.all,
+    String? englishQuery,
+  });
 }
 
 /// Loads bundled or persisted reviewed claim packs.

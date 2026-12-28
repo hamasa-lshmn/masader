@@ -848,6 +848,8 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('بحث مباشر'), findsOneWidget);
+      await tester.tap(find.text('أبحاث علمية'));
+      await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextField).first, 'القهوة وأمراض القلب');
       await tester.tap(find.text('دوّر'));
       await tester.pumpAndSettle();

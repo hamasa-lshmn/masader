@@ -7,16 +7,22 @@ import 'package:masader/application/providers.dart';
 import 'package:masader/domain/live_models.dart';
 import 'package:masader/domain/pack_models.dart';
 import 'package:masader/domain/repositories.dart';
+import 'package:masader/domain/tokenize.dart';
+import 'package:masader/domain/wiki_parser.dart';
 
 class _FakeEvidenceSource implements EvidenceSource {
-  Future<LiveResult> Function(String query) handler;
-  final List<String> calls = [];
+  Future<LiveResult> Function(String query, LiveScope scope, String? englishQuery) handler;
+  final List<({String query, LiveScope scope, String? englishQuery})> calls = [];
   _FakeEvidenceSource(this.handler);
 
   @override
-  Future<LiveResult> search(String query) {
-    calls.add(query);
-    return handler(query);
+  Future<LiveResult> search(
+    String query, {
+    LiveScope scope = LiveScope.all,
+    String? englishQuery,
+  }) {
+    calls.add((query: query, scope: scope, englishQuery: englishQuery));
+    return handler(query, scope, englishQuery);
   }
 }
 
@@ -61,9 +67,71 @@ void main() {
     '2026-12-28',
   );
 
+  group('Arabic multi-domain tokenization & MediaWiki parsing', () {
+    test('tokenize normalizes Arabic words and strips stopwords while preserving English terms', () {
+      final tokens = tokenize('المتنبي في الأدب العربي و vitamin D');
+      expect(tokens, containsAll(['متنبي', 'ادب', 'عربي', 'vitamin', 'd']));
+      expect(tokens, isNot(contains('في')));
+    });
+
+    test('parseMediaWikiSearch parses Arabic Wikipedia & Wikisource excerpts with canonical URLs', () {
+      final payload = {
+        'query': {
+          'pages': {
+            '123': {
+              'index': 1,
+              'title': 'أبو الطيب المتنبي',
+              'extract': 'أبو الطيب المتنبي شاعر عربي من أبرز شعراء العصر العباسي. وُلد في الكوفة سنة 303 هـ.',
+              'fullurl': 'https://ar.wikipedia.org/wiki/%D8%A3%D8%A8%D9%88_%D8%A7%D9%84%D8%B7%D9%8A%D8%A8_%D8%A7%D9%84%D9%85%D8%AA%D9%86%D8%A8%D9%8A',
+              'revisions': [
+                {'timestamp': '2026-11-10T00:00:00Z'}
+              ],
+            },
+          },
+        },
+      };
+      final items = parseMediaWikiSearch(
+        payload,
+        query: 'المتنبي',
+        journal: 'ويكيبيديا العربية',
+        sourceKind: 'encyclopedia',
+      );
+      expect(items, hasLength(1));
+      expect(items.first.title, 'أبو الطيب المتنبي');
+      expect(items.first.year, '2026');
+      expect(items.first.sourceKind, 'encyclopedia');
+      expect(items.first.linkUrl, startsWith('https://ar.wikipedia.org/'));
+      expect(items.first.quote, contains('المتنبي'));
+    });
+  });
+
   group('LiveController (Riverpod application layer)', () {
-    test('Arabic query opens editable English step before calling EvidenceSource', () async {
-      final source = _FakeEvidenceSource((_) async => sampleResult);
+    test('LiveScope.all searches Arabic directly without blocking on lexicon', () async {
+      final source = _FakeEvidenceSource((_, __, ___) async => sampleResult);
+      final lexicon = _FakeLexiconRepository(
+        (input) => const Translation('', ['المتنبي'], true),
+      );
+      final container = ProviderContainer(
+        overrides: [
+          evidenceSourceProvider.overrideWithValue(source),
+          lexiconRepositoryProvider.overrideWithValue(lexicon),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      await container
+          .read(liveControllerProvider.notifier)
+          .submitRawQuery('المتنبي');
+
+      final st = container.read(liveControllerProvider);
+      expect(st.showEnglishStep, isFalse);
+      expect(st.result, isNotNull);
+      expect(source.calls.single.query, 'المتنبي');
+      expect(source.calls.single.scope, LiveScope.all);
+    });
+
+    test('LiveScope.academic opens editable English step for Arabic query', () async {
+      final source = _FakeEvidenceSource((_, __, ___) async => sampleResult);
       final lexicon = _FakeLexiconRepository(
         (input) => const Translation('coffee heart disease', ['عشوائي'], true),
       );
@@ -76,6 +144,7 @@ void main() {
       addTearDown(container.dispose);
 
       final ctrl = container.read(liveControllerProvider.notifier);
+      ctrl.setScope(LiveScope.academic);
       await ctrl.submitRawQuery('القهوة والقلب عشوائي');
 
       final st = container.read(liveControllerProvider);
@@ -91,11 +160,11 @@ void main() {
       expect(after.showEnglishStep, isFalse);
       expect(after.error, LiveErrorKind.none);
       expect(after.result?.sources.length, 1);
-      expect(source.calls, ['coffee cardiovascular disease']);
+      expect(source.calls.single.query, 'coffee cardiovascular disease');
     });
 
     test('English query skips translation step and executes search directly', () async {
-      final source = _FakeEvidenceSource((_) async => sampleResult);
+      final source = _FakeEvidenceSource((_, __, ___) async => sampleResult);
       final lexicon = _FakeLexiconRepository(
         (input) => Translation(input, const [], false),
       );
@@ -114,12 +183,12 @@ void main() {
       final st = container.read(liveControllerProvider);
       expect(st.showEnglishStep, isFalse);
       expect(st.result, isNotNull);
-      expect(source.calls, ['vitamin D fractures']);
+      expect(source.calls.single.query, 'vitamin D fractures');
     });
 
     test('maps EvidenceOfflineException to LiveErrorKind.offline', () async {
       final source = _FakeEvidenceSource(
-        (_) async => throw const EvidenceOfflineException(),
+        (_, __, ___) async => throw const EvidenceOfflineException(),
       );
       final lexicon = _FakeLexiconRepository(
         (input) => Translation(input, const [], false),
@@ -144,7 +213,7 @@ void main() {
 
     test('maps EvidenceFetchException to LiveErrorKind.failed', () async {
       final source = _FakeEvidenceSource(
-        (_) async => throw const EvidenceFetchException('HTTP 503'),
+        (_, __, ___) async => throw const EvidenceFetchException('HTTP 503'),
       );
       final lexicon = _FakeLexiconRepository(
         (input) => Translation(input, const [], false),
@@ -168,7 +237,7 @@ void main() {
 
     test('dismissEnglishStep cancels stale in-flight request via generation guard', () async {
       final completer = Completer<LiveResult>();
-      final source = _FakeEvidenceSource((_) => completer.future);
+      final source = _FakeEvidenceSource((_, __, ___) => completer.future);
       final lexicon = _FakeLexiconRepository(
         (input) => Translation(input, const [], false),
       );

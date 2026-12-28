@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:masader/application/live_controller.dart';
 import 'package:masader/application/providers.dart';
+import 'package:masader/domain/live_models.dart';
 import 'package:masader/theme.dart';
 import 'package:masader/ui/live_result_view.dart';
 import 'package:masader/ui/notice.dart';
@@ -49,6 +50,13 @@ class _LiveScreenState extends ConsumerState<LiveScreen> {
     if (q.isEmpty) return;
     await ref.read(liveControllerProvider.notifier).runEnglishQuery(q);
   }
+
+  String _scopeLabel(LiveScope scope, bool ar) => switch (scope) {
+        LiveScope.all => ar ? 'الكل' : 'All',
+        LiveScope.general => ar ? 'تاريخ وأدب وإعلام' : 'History & culture',
+        LiveScope.heritage => ar ? 'تراث ونصوص' : 'Heritage & texts',
+        LiveScope.academic => ar ? 'أبحاث علمية' : 'Scientific papers',
+      };
 
   @override
   Widget build(BuildContext context) {
@@ -125,8 +133,8 @@ class _LiveScreenState extends ConsumerState<LiveScreen> {
                 ),
                 child: Text(
                   ar
-                      ? 'بيبحث دلوقتي في Europe PMC وOpenAlex، وبيتشيك على كل مصدر في Crossref قبل ما يعرضه. النتايج دي مش مراجَعة: مفيش مواقف مصنّفة، ومفيش ملخص متولّد.'
-                      : 'Searches Europe PMC and OpenAlex now, and checks each source in Crossref before showing it. These results are not reviewed: no stance labels, no generated summary.',
+                      ? 'ابحث مباشرة بالعربي أو الإنجليزي في التاريخ والنحو والأدب والتراث والأغاني والعلوم. بنعرضلك مقتطفات حرفية من ويكيبيديا العربية وويكي مصدر وOpenAlex وEurope PMC، ونوع كل مصدر واضح.'
+                      : 'Search directly in Arabic or English across history, language, literature, heritage, music, and science. Shows verbatim excerpts from Arabic/English Wikipedia, Wikisource, OpenAlex, and Europe PMC with clear source tiers.',
                   style: const TextStyle(
                     fontSize: 13,
                     height: 1.75,
@@ -134,18 +142,39 @@ class _LiveScreenState extends ConsumerState<LiveScreen> {
                   ),
                 ),
               ),
-              const SizedBox(height: 8),
-              Text(
-                ar
-                    ? 'ليه مش بحث جوجل: جوجل بيرجع أي حاجة من أي حد. هنا بندور في أوراق ليها DOI ومجلة، وبنقولك لما مفيش بدل ما نطلّع حاجة شكلها إجابة.'
-                    : 'Why not a web search: a web search returns anything from anyone. Here we search papers with a DOI and a journal, and we say nothing was found rather than produce something that looks like an answer.',
-                style: const TextStyle(
-                  fontSize: 12.5,
-                  height: 1.7,
-                  color: kMuted,
-                ),
+              const SizedBox(height: 12),
+              Wrap(
+                spacing: 6,
+                runSpacing: 6,
+                children: [
+                  for (final sc in LiveScope.values)
+                    GestureDetector(
+                      onTap: () => ref
+                          .read(liveControllerProvider.notifier)
+                          .setScope(sc),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 6,
+                        ),
+                        decoration: BoxDecoration(
+                          color: state.scope == sc ? kInk : kPaper,
+                          border: Border.all(
+                            color: state.scope == sc ? kInk : kHair,
+                          ),
+                        ),
+                        child: Text(
+                          _scopeLabel(sc, ar),
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: state.scope == sc ? kPaper : kInk,
+                          ),
+                        ),
+                      ),
+                    ),
+                ],
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: 14),
               Row(
                 children: [
                   Expanded(
@@ -158,8 +187,8 @@ class _LiveScreenState extends ConsumerState<LiveScreen> {
                       style: const TextStyle(fontSize: 15, color: kInk),
                       decoration: InputDecoration(
                         hintText: ar
-                            ? 'اكتب الموضوع، زي: القهوة وأمراض القلب'
-                            : 'Type a subject, e.g. coffee and heart disease',
+                            ? 'اكتب أي موضوع: تاريخ، نحو، أدب، أحاديث، أغاني، علوم…'
+                            : 'Type any topic: history, literature, music, science…',
                         hintStyle: const TextStyle(fontSize: 14, color: kMuted),
                         filled: true,
                         fillColor: Colors.white.withValues(alpha: 0.5),

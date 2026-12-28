@@ -6,6 +6,8 @@ import 'package:masader/domain/live_models.dart';
 import 'package:masader/domain/live_pipeline.dart' as pipeline;
 import 'package:masader/domain/repositories.dart';
 import 'package:masader/domain/text_clean.dart';
+import 'package:masader/domain/tokenize.dart';
+import 'package:masader/domain/wiki_parser.dart';
 
 class _HttpStatusException implements Exception {
   final int statusCode;
@@ -15,12 +17,18 @@ class _HttpStatusException implements Exception {
   String toString() => 'HTTP $statusCode: $message';
 }
 
-/// Concrete [EvidenceSource] backed by Europe PMC, OpenAlex, and Crossref.
+/// Concrete [EvidenceSource] backed by Arabic/English Wikipedia, Arabic
+/// Wikisource, OpenAlex, Europe PMC, and Crossref.
 class RemoteEvidenceSource implements EvidenceSource {
   const RemoteEvidenceSource();
 
   @override
-  Future<LiveResult> search(String query) => LiveEngine.search(query);
+  Future<LiveResult> search(
+    String query, {
+    LiveScope scope = LiveScope.all,
+    String? englishQuery,
+  }) =>
+      LiveEngine.search(query, scope: scope, englishQuery: englishQuery);
 }
 
 class LiveEngine {
@@ -30,9 +38,9 @@ class LiveEngine {
 
   static String get userAgent {
     if (contactEmail.isNotEmpty) {
-      return 'masader/0.8 (Android; https://github.com/hamasa-lshmn/masader; mailto:$contactEmail)';
+      return 'masader/0.9 (Android; https://github.com/hamasa-lshmn/masader; mailto:$contactEmail)';
     }
-    return 'masader/0.8 (Android; https://github.com/hamasa-lshmn/masader)';
+    return 'masader/0.9 (Android; https://github.com/hamasa-lshmn/masader)';
   }
 
   static String normalizeDoi(String raw) => pipeline.normalizeDoi(raw);
@@ -209,65 +217,183 @@ class LiveEngine {
     }
   }
 
-  static Future<LiveResult> search(String query) async {
-    final escaped = escapeEuropePmcQuery(query);
-    final epmcUrl =
-        'https://www.ebi.ac.uk/europepmc/webservices/rest/search?'
-        '${Uri(queryParameters: {
-          'query': '($escaped) AND HAS_ABSTRACT:y',
-          'format': 'json',
-          'resultType': 'core',
-          'pageSize': '15',
-        }).query}';
+  static String _mediaWikiUrl(String host, String query, {int limit = 5}) {
+    return Uri.https(host, '/w/api.php', {
+      'action': 'query',
+      'generator': 'search',
+      'gsrsearch': query,
+      'gsrlimit': '$limit',
+      'prop': 'extracts|info|revisions',
+      'exintro': '1',
+      'explaintext': '1',
+      'exchars': '700',
+      'inprop': 'url',
+      'rvprop': 'timestamp',
+      'format': 'json',
+    }).toString();
+  }
 
-    final oaParams = <String, String>{
-      'search': query,
-      'filter': 'has_abstract:true,has_doi:true',
-      'per-page': '15',
-    };
-    if (openAlexApiKey.isNotEmpty) oaParams['api_key'] = openAlexApiKey;
-    if (contactEmail.isNotEmpty) oaParams['mailto'] = contactEmail;
-    final oaUrl =
-        'https://api.openalex.org/works?${Uri(queryParameters: oaParams).query}';
+  static Future<LiveResult> search(
+    String query, {
+    LiveScope scope = LiveScope.all,
+    String? englishQuery,
+  }) async {
+    final isAr = containsArabic(query);
+    final academicQuery =
+        (englishQuery != null && englishQuery.trim().isNotEmpty)
+            ? englishQuery.trim()
+            : query;
+    final hasEnglishAcademic = !containsArabic(academicQuery);
+
+    final wantWiki = scope == LiveScope.all ||
+        scope == LiveScope.general ||
+        scope == LiveScope.heritage;
+    final wantWikisource =
+        (scope == LiveScope.all || scope == LiveScope.heritage) && isAr;
+    final wantOpenAlex = scope == LiveScope.all ||
+        scope == LiveScope.general ||
+        scope == LiveScope.academic;
+    final wantEpmc = (scope == LiveScope.all || scope == LiveScope.academic) &&
+        hasEnglishAcademic;
 
     final client = HttpClient()..connectionTimeout = const Duration(seconds: 15);
     try {
+      dynamic wikiJson;
+      dynamic wikisourceJson;
       dynamic epmcJson;
       dynamic oaJson;
-      Object? epmcErr;
-      Object? oaErr;
+      final errors = <Object>[];
+      final providers = <String>[];
+      final jobs = <Future<void>>[];
 
-      await Future.wait([
-        _getJson(client, epmcUrl).then(
-          (v) => epmcJson = v,
-          onError: (Object e) => epmcErr = e,
-        ),
-        _getJson(client, oaUrl).then(
+      if (wantWiki) {
+        final host = isAr ? 'ar.wikipedia.org' : 'en.wikipedia.org';
+        providers.add(isAr ? 'ويكيبيديا العربية' : 'Wikipedia');
+        jobs.add(_getJson(client, _mediaWikiUrl(host, query, limit: 6)).then(
+          (v) => wikiJson = v,
+          onError: (Object e) => errors.add(e),
+        ));
+      }
+      if (wantWikisource) {
+        providers.add('ويكي مصدر');
+        jobs.add(
+          _getJson(
+            client,
+            _mediaWikiUrl('ar.wikisource.org', query, limit: 4),
+          ).then(
+            (v) => wikisourceJson = v,
+            onError: (Object e) => errors.add(e),
+          ),
+        );
+      }
+      if (wantOpenAlex) {
+        final oaParams = <String, String>{
+          'search': academicQuery,
+          'filter': 'has_abstract:true,has_doi:true',
+          'per-page': scope == LiveScope.academic ? '15' : '8',
+        };
+        if (openAlexApiKey.isNotEmpty) oaParams['api_key'] = openAlexApiKey;
+        if (contactEmail.isNotEmpty) oaParams['mailto'] = contactEmail;
+        final oaUrl =
+            'https://api.openalex.org/works?${Uri(queryParameters: oaParams).query}';
+        providers.add('OpenAlex');
+        jobs.add(_getJson(client, oaUrl).then(
           (v) => oaJson = v,
-          onError: (Object e) => oaErr = e,
-        ),
-      ]);
-
-      if (epmcJson == null && oaJson == null) {
-        final bothHttp =
-            epmcErr is _HttpStatusException && oaErr is _HttpStatusException;
-        if (bothHttp) {
-          throw EvidenceFetchException('Upstream APIs failed: $epmcErr; $oaErr');
-        }
-        if (epmcErr is SocketException || oaErr is SocketException) {
-          throw const EvidenceOfflineException('no network');
-        }
-        throw EvidenceFetchException('Search failed: $epmcErr; $oaErr');
+          onError: (Object e) => errors.add(e),
+        ));
+      }
+      if (wantEpmc) {
+        final escaped = escapeEuropePmcQuery(academicQuery);
+        final epmcUrl =
+            'https://www.ebi.ac.uk/europepmc/webservices/rest/search?'
+            '${Uri(queryParameters: {
+              'query': '($escaped) AND HAS_ABSTRACT:y',
+              'format': 'json',
+              'resultType': 'core',
+              'pageSize': '12',
+            }).query}';
+        providers.add('Europe PMC');
+        jobs.add(_getJson(client, epmcUrl).then(
+          (v) => epmcJson = v,
+          onError: (Object e) => errors.add(e),
+        ));
       }
 
-      return await processCandidates(
-        europePmc: fromEuropePmc(epmcJson),
-        openAlex: fromOpenAlex(oaJson),
-        query: query,
-        verifyDoi: (doi) => _retractionCheck(client, doi),
+      await Future.wait(jobs);
+
+      final allNull = wikiJson == null &&
+          wikisourceJson == null &&
+          epmcJson == null &&
+          oaJson == null;
+      if (allNull) {
+        if (errors.any((e) => e is SocketException)) {
+          throw const EvidenceOfflineException('no network');
+        }
+        throw EvidenceFetchException('Search failed: $errors');
+      }
+
+      final wikiSources = wantWiki
+          ? parseMediaWikiSearch(
+              wikiJson,
+              query: query,
+              journal: isAr ? 'ويكيبيديا العربية' : 'Wikipedia',
+              sourceKind: 'encyclopedia',
+            )
+          : const <LiveSource>[];
+      final heritageSources = wantWikisource
+          ? parseMediaWikiSearch(
+              wikisourceJson,
+              query: query,
+              journal: 'ويكي مصدر (نص أصلي)',
+              sourceKind: 'primary_text',
+            )
+          : const <LiveSource>[];
+
+      final academicResult = (wantEpmc || wantOpenAlex)
+          ? await processCandidates(
+              europePmc: fromEuropePmc(epmcJson),
+              openAlex: fromOpenAlex(oaJson),
+              query: academicQuery,
+              verifyDoi: (doi) => _retractionCheck(client, doi),
+            )
+          : LiveResult(const [], const LiveGap(0, 0, 0, 0, 0), _today());
+
+      final combined = <LiveSource>[
+        if (scope == LiveScope.heritage) ...heritageSources,
+        if (scope == LiveScope.general) ...wikiSources,
+        if (scope == LiveScope.all) ...[
+          ...wikiSources.take(4),
+          ...heritageSources.take(3),
+          ...academicResult.sources,
+        ] else if (scope == LiveScope.heritage) ...[
+          ...wikiSources.take(3),
+        ] else if (scope == LiveScope.general) ...[
+          ...academicResult.sources.take(5),
+        ] else ...[
+          ...academicResult.sources,
+        ],
+      ];
+
+      final g = academicResult.gap;
+      return LiveResult(
+        combined,
+        LiveGap(
+          combined.length,
+          g.droppedNoAbstract,
+          g.droppedDoi,
+          g.droppedRetracted,
+          g.reviews,
+        ),
+        academicResult.date,
+        searchedProviders: providers,
       );
     } finally {
       client.close(force: true);
     }
+  }
+
+  static String _today() {
+    final now = DateTime.now();
+    return '${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}';
   }
 }

@@ -13,6 +13,7 @@ class LiveState {
   final String englishQuery;
   final List<String> unknownWords;
   final bool showEnglishStep;
+  final LiveScope scope;
 
   const LiveState({
     this.loading = false,
@@ -21,6 +22,7 @@ class LiveState {
     this.englishQuery = '',
     this.unknownWords = const [],
     this.showEnglishStep = false,
+    this.scope = LiveScope.all,
   });
 
   LiveState copyWith({
@@ -31,6 +33,7 @@ class LiveState {
     String? englishQuery,
     List<String>? unknownWords,
     bool? showEnglishStep,
+    LiveScope? scope,
   }) {
     return LiveState(
       loading: loading ?? this.loading,
@@ -39,6 +42,7 @@ class LiveState {
       englishQuery: englishQuery ?? this.englishQuery,
       unknownWords: unknownWords ?? this.unknownWords,
       showEnglishStep: showEnglishStep ?? this.showEnglishStep,
+      scope: scope ?? this.scope,
     );
   }
 }
@@ -55,6 +59,10 @@ class LiveController extends Notifier<LiveState> {
     } catch (_) {
       // Lexicon load failures are handled again on submit.
     }
+  }
+
+  void setScope(LiveScope scope) {
+    state = state.copyWith(scope: scope, showEnglishStep: false);
   }
 
   void setEnglishQuery(String value) {
@@ -74,7 +82,11 @@ class LiveController extends Notifier<LiveState> {
     final lexicon = ref.read(lexiconRepositoryProvider);
     await lexicon.ensureLoaded();
     final t = lexicon.translate(typed);
-    if (t.wasArabic) {
+
+    // Only pause for editable English translation when the user explicitly chose
+    // the academic-papers-only scope on an Arabic query. In all other scopes
+    // (All, History/Literature/Media, Heritage/Texts), search Arabic directly!
+    if (t.wasArabic && state.scope == LiveScope.academic) {
       state = state.copyWith(
         englishQuery: t.english,
         unknownWords: t.unknown,
@@ -84,10 +96,27 @@ class LiveController extends Notifier<LiveState> {
       );
       return;
     }
-    await runEnglishQuery(t.english);
+
+    await _execute(
+      typed,
+      scope: state.scope,
+      englishQuery: (t.wasArabic && t.english.trim().isNotEmpty)
+          ? t.english.trim()
+          : null,
+    );
   }
 
   Future<void> runEnglishQuery(String query) async {
+    final trimmed = query.trim();
+    if (trimmed.isEmpty) return;
+    await _execute(trimmed, scope: state.scope, englishQuery: trimmed);
+  }
+
+  Future<void> _execute(
+    String query, {
+    required LiveScope scope,
+    String? englishQuery,
+  }) async {
     if (state.loading) return;
     final trimmed = query.trim();
     if (trimmed.isEmpty) return;
@@ -98,11 +127,13 @@ class LiveController extends Notifier<LiveState> {
       error: LiveErrorKind.none,
       clearResult: true,
       showEnglishStep: false,
-      englishQuery: trimmed,
+      englishQuery: englishQuery ?? trimmed,
     );
 
     try {
-      final result = await ref.read(evidenceSourceProvider).search(trimmed);
+      final result = await ref
+          .read(evidenceSourceProvider)
+          .search(trimmed, scope: scope, englishQuery: englishQuery);
       if (gen != _searchGen) return;
       state = state.copyWith(
         loading: false,
