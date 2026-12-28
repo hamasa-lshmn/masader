@@ -1,4 +1,3 @@
-
 class LiveSource {
   final String title;
   final String journal;
@@ -49,4 +48,11 @@ class LiveResult {
   final LiveGap gap;
   final String date;
   const LiveResult(this.sources, this.gap, this.date);
+}
+
+class Translation {
+  final String english;
+  final List<String> unknown;
+  final bool wasArabic;
+  const Translation(this.english, this.unknown, this.wasArabic);
 }

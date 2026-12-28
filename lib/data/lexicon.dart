@@ -1,11 +1,22 @@
 import 'dart:async';
 import 'dart:convert';
 
-class Translation {
-  final String english;
-  final List<String> unknown;
-  final bool wasArabic;
-  const Translation(this.english, this.unknown, this.wasArabic);
+import 'package:masader/data/asset_loader.dart';
+import 'package:masader/domain/live_models.dart';
+import 'package:masader/domain/repositories.dart';
+
+export 'package:masader/domain/live_models.dart' show Translation;
+
+/// Concrete [LexiconRepository] backed by the bundled JSON lexicon asset.
+class AssetLexiconRepository implements LexiconRepository {
+  final Future<String> Function(String path) reader;
+  const AssetLexiconRepository({this.reader = rootBundleLoader});
+
+  @override
+  Future<void> ensureLoaded() => Lexicon.load(reader);
+
+  @override
+  Translation translate(String input) => Lexicon.translate(input);
 }
 
 class Lexicon {

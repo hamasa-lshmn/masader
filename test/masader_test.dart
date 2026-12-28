@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:masader/app.dart';
@@ -827,15 +828,17 @@ void main() {
 
       var arabic = true;
       await tester.pumpWidget(
-        MaterialApp(
-          home: StatefulBuilder(
-            builder: (context, setState) => Directionality(
-              textDirection: arabic ? TextDirection.rtl : TextDirection.ltr,
-              child: Scaffold(
-                backgroundColor: kPaper,
-                body: LiveScreen(
-                  arabic: arabic,
-                  onToggleLang: () => setState(() => arabic = !arabic),
+        ProviderScope(
+          child: MaterialApp(
+            home: StatefulBuilder(
+              builder: (context, setState) => Directionality(
+                textDirection: arabic ? TextDirection.rtl : TextDirection.ltr,
+                child: Scaffold(
+                  backgroundColor: kPaper,
+                  body: LiveScreen(
+                    arabic: arabic,
+                    onToggleLang: () => setState(() => arabic = !arabic),
+                  ),
                 ),
               ),
             ),
