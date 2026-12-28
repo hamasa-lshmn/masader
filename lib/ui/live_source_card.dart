@@ -6,7 +6,13 @@ import 'package:masader/theme.dart';
 class LiveSourceCard extends StatefulWidget {
   final bool ar;
   final LiveSource source;
-  const LiveSourceCard({super.key, required this.ar, required this.source});
+  final int? index;
+  const LiveSourceCard({
+    super.key,
+    required this.ar,
+    required this.source,
+    this.index,
+  });
 
   @override
   State<LiveSourceCard> createState() => _LiveSourceCardState();
@@ -14,6 +20,76 @@ class LiveSourceCard extends StatefulWidget {
 
 class _LiveSourceCardState extends State<LiveSourceCard> {
   bool _expanded = false;
+
+  String _formatCitation(LiveSource s) {
+    final parts = <String>[
+      s.title,
+      if (s.journal.isNotEmpty) s.journal,
+      if (s.year.isNotEmpty) '(${s.year})',
+      if (s.grade.isNotEmpty) '[${s.grade}]',
+      if (s.linkUrl.isNotEmpty) s.linkUrl,
+    ];
+    return parts.join(' — ');
+  }
+
+  Widget _kindBadge(LiveSource s, bool ar) {
+    switch (s.sourceKind) {
+      case 'hadith':
+        return Container(
+          padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+          color: kInk,
+          child: Text(
+            ar ? 'حديث · مصدر حديثي' : 'hadith source',
+            style: const TextStyle(fontSize: 11, color: kPaper),
+          ),
+        );
+      case 'lexicon':
+        return Container(
+          padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+          decoration: BoxDecoration(border: Border.all(color: kCalm)),
+          child: Text(
+            ar ? 'معجم ولغة · ويكاموس' : 'lexicon',
+            style: const TextStyle(fontSize: 11, color: kCalm),
+          ),
+        );
+      case 'fact_card':
+        return Container(
+          padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+          decoration: BoxDecoration(border: Border.all(color: kInk)),
+          child: Text(
+            ar ? 'حقائق موثقة · ويكي بيانات' : 'structured facts',
+            style: const TextStyle(fontSize: 11, color: kInk),
+          ),
+        );
+      case 'primary_text':
+        return Container(
+          padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+          color: kInk,
+          child: Text(
+            ar ? 'نص أصلي · ويكي مصدر' : 'primary text',
+            style: const TextStyle(fontSize: 11, color: kPaper),
+          ),
+        );
+      case 'encyclopedia':
+        return Container(
+          padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+          decoration: BoxDecoration(border: Border.all(color: kInk)),
+          child: Text(
+            ar ? 'موسوعة · مرجع عام' : 'encyclopedia',
+            style: const TextStyle(fontSize: 11, color: kInk),
+          ),
+        );
+      default:
+        return Container(
+          padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+          color: kMuted,
+          child: Text(
+            ar ? 'بحث غير مراجَع يدوياً' : 'unreviewed paper',
+            style: const TextStyle(fontSize: 11, color: kPaper),
+          ),
+        );
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -41,34 +117,31 @@ class _LiveSourceCardState extends State<LiveSourceCard> {
             spacing: 6,
             runSpacing: 6,
             children: [
-              if (s.sourceKind == 'encyclopedia')
+              if (widget.index != null)
                 Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                   decoration: BoxDecoration(border: Border.all(color: kInk)),
                   child: Text(
-                    ar ? 'موسوعة · مرجع عام' : 'encyclopedia',
-                    style: const TextStyle(fontSize: 11, color: kInk),
+                    num_(widget.index!, ar),
+                    style: const TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w700,
+                      color: kInk,
+                    ),
                   ),
-                )
-              else if (s.sourceKind == 'primary_text')
+                ),
+              _kindBadge(s, ar),
+              if (s.grade.isNotEmpty)
                 Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-                  color: kInk,
+                  padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                  color: kCalm,
                   child: Text(
-                    ar ? 'نص أصلي · ويكي مصدر' : 'primary text',
-                    style: const TextStyle(fontSize: 11, color: kPaper),
-                  ),
-                )
-              else
-                Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-                  color: kMuted,
-                  child: Text(
-                    ar ? 'بحث غير مراجَع يدوياً' : 'unreviewed paper',
-                    style: const TextStyle(fontSize: 11, color: kPaper),
+                    s.grade,
+                    style: const TextStyle(
+                      fontSize: 11,
+                      color: kPaper,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ),
               if (s.isSystematicReview)
@@ -216,35 +289,30 @@ class _LiveSourceCardState extends State<LiveSourceCard> {
                 style: const TextStyle(fontSize: 11.5, color: kMuted),
               ),
             ),
-          if (url.isNotEmpty)
-            Wrap(
-              spacing: 4,
-              children: [
-                EditorialActionButton(
-                  icon: Icons.copy_outlined,
-                  label: s.doi.isNotEmpty
-                      ? (ar ? 'نسخ DOI' : 'Copy DOI')
-                      : (ar ? 'نسخ الرابط' : 'Copy link'),
-                  semanticLabel:
-                      s.doi.isNotEmpty ? 'Copy DOI' : 'Copy source link',
-                  onTap: () => copyToClipboard(
-                    context,
-                    s.doi.isNotEmpty ? s.doi : url,
-                    ar: ar,
-                    labelAr: s.doi.isNotEmpty
-                        ? 'اتنسخ رقم المصدر (DOI)'
-                        : 'اتنسخ رابط المصدر',
-                    labelEn: s.doi.isNotEmpty ? 'DOI copied' : 'Link copied',
-                  ),
+          Wrap(
+            spacing: 4,
+            children: [
+              EditorialActionButton(
+                icon: Icons.format_quote_outlined,
+                label: ar ? 'نسخ التوثيق' : 'Copy citation',
+                semanticLabel: ar ? 'نسخ توثيق المصدر' : 'Copy formatted citation',
+                onTap: () => copyToClipboard(
+                  context,
+                  _formatCitation(s),
+                  ar: ar,
+                  labelAr: 'اتنسخ التوثيق الكامل',
+                  labelEn: 'Citation copied',
                 ),
+              ),
+              if (url.isNotEmpty)
                 EditorialActionButton(
                   icon: Icons.open_in_new,
                   label: ar ? 'افتح المصدر' : 'Open',
                   semanticLabel: ar ? 'افتح رابط المصدر' : 'Open source link',
                   onTap: () => openSourceUrl(context, url, ar: ar),
                 ),
-              ],
-            ),
+            ],
+          ),
         ],
       ),
     );

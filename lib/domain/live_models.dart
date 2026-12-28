@@ -1,5 +1,21 @@
 enum LiveScope { all, general, heritage, academic }
 
+class SummaryPoint {
+  final String text;
+  final int sourceIndex; // 1-based index into LiveResult.sources
+  final String sourceLabel;
+  final String sourceKind;
+  final String grade;
+
+  const SummaryPoint({
+    required this.text,
+    required this.sourceIndex,
+    required this.sourceLabel,
+    required this.sourceKind,
+    this.grade = '',
+  });
+}
+
 class LiveSource {
   final String title;
   final String journal;
@@ -13,7 +29,10 @@ class LiveSource {
   final bool isRetracted;
   final String retractionNote;
   final String sourceUrl;
-  final String sourceKind; // 'paper' | 'encyclopedia' | 'primary_text'
+  /// 'paper' | 'encyclopedia' | 'primary_text' | 'hadith' | 'lexicon' | 'fact_card'
+  final String sourceKind;
+  /// Optional scholar ruling/grade for hadith sources (e.g. 'صحيح', 'حسن', 'ضعيف').
+  final String grade;
 
   const LiveSource(
     this.title,
@@ -29,6 +48,7 @@ class LiveSource {
     this.isRetracted = false,
     this.sourceUrl = '',
     this.sourceKind = 'paper',
+    this.grade = '',
   });
 
   String get doiUrl => doi.isEmpty ? '' : 'https://doi.org/$doi';
@@ -55,11 +75,16 @@ class LiveResult {
   final LiveGap gap;
   final String date;
   final List<String> searchedProviders;
+  final LiveScope scope;
+  final List<SummaryPoint> summary;
+
   const LiveResult(
     this.sources,
     this.gap,
     this.date, {
     this.searchedProviders = const ['Europe PMC', 'OpenAlex', 'Crossref'],
+    this.scope = LiveScope.academic,
+    this.summary = const [],
   });
 }
 

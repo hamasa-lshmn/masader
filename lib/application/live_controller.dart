@@ -14,6 +14,7 @@ class LiveState {
   final List<String> unknownWords;
   final bool showEnglishStep;
   final LiveScope scope;
+  final List<String> recentQueries;
 
   const LiveState({
     this.loading = false,
@@ -23,6 +24,7 @@ class LiveState {
     this.unknownWords = const [],
     this.showEnglishStep = false,
     this.scope = LiveScope.all,
+    this.recentQueries = const [],
   });
 
   LiveState copyWith({
@@ -34,6 +36,7 @@ class LiveState {
     List<String>? unknownWords,
     bool? showEnglishStep,
     LiveScope? scope,
+    List<String>? recentQueries,
   }) {
     return LiveState(
       loading: loading ?? this.loading,
@@ -43,6 +46,7 @@ class LiveState {
       unknownWords: unknownWords ?? this.unknownWords,
       showEnglishStep: showEnglishStep ?? this.showEnglishStep,
       scope: scope ?? this.scope,
+      recentQueries: recentQueries ?? this.recentQueries,
     );
   }
 }
@@ -74,6 +78,15 @@ class LiveController extends Notifier<LiveState> {
     state = state.copyWith(showEnglishStep: false);
   }
 
+  List<String> _withRecent(String query) {
+    final next = <String>[
+      query,
+      for (final q in state.recentQueries)
+        if (q != query) q,
+    ];
+    return next.length > 6 ? next.sublist(0, 6) : next;
+  }
+
   Future<void> submitRawQuery(String raw) async {
     if (state.loading) return;
     final typed = raw.trim();
@@ -85,7 +98,7 @@ class LiveController extends Notifier<LiveState> {
 
     // Only pause for editable English translation when the user explicitly chose
     // the academic-papers-only scope on an Arabic query. In all other scopes
-    // (All, History/Literature/Media, Heritage/Texts), search Arabic directly!
+    // (All, History/Literature/Media, Hadith/Arabic/Heritage), search Arabic directly!
     if (t.wasArabic && state.scope == LiveScope.academic) {
       state = state.copyWith(
         englishQuery: t.english,
@@ -93,6 +106,7 @@ class LiveController extends Notifier<LiveState> {
         showEnglishStep: true,
         clearResult: true,
         error: LiveErrorKind.none,
+        recentQueries: _withRecent(typed),
       );
       return;
     }
@@ -128,6 +142,7 @@ class LiveController extends Notifier<LiveState> {
       clearResult: true,
       showEnglishStep: false,
       englishQuery: englishQuery ?? trimmed,
+      recentQueries: _withRecent(trimmed),
     );
 
     try {

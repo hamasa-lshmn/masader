@@ -67,3 +67,56 @@ List<LiveSource> parseMediaWikiSearch(
   }
   return out;
 }
+
+/// Pure-Dart parser for MediaWiki `action=query&list=search` responses
+/// (used for Wikisource and Wiktionary where `exintro=1` often returns empty
+/// text on chapter/dictionary pages that begin with templates or headings).
+List<LiveSource> parseMediaWikiListSearch(
+  dynamic json, {
+  required String host,
+  required String journal,
+  required String sourceKind,
+}) {
+  final out = <LiveSource>[];
+  if (json is! Map) return out;
+  final q = json['query'];
+  if (q is! Map) return out;
+  final list = q['search'];
+  if (list is! List) return out;
+
+  for (final item in list) {
+    if (item is! Map) continue;
+    final title = cleanText((item['title'] ?? '').toString());
+    final snippet = cleanText((item['snippet'] ?? '').toString());
+    final pageId = item['pageid'];
+    if (title.isEmpty || snippet.isEmpty) continue;
+
+    final url = pageId != null
+        ? 'https://$host/?curid=$pageId'
+        : 'https://$host/wiki/${Uri.encodeComponent(title.replaceAll(' ', '_'))}';
+
+    var year = '';
+    final ts = (item['timestamp'] ?? '').toString();
+    if (ts.length >= 4) year = ts.substring(0, 4);
+
+    var quote = snippet;
+    if (quote.length > 460) {
+      quote = '${quote.substring(0, 457).trimRight()}…';
+    }
+
+    out.add(LiveSource(
+      title,
+      journal,
+      year,
+      '',
+      quote,
+      false,
+      false,
+      '',
+      abstractText: snippet,
+      sourceUrl: url,
+      sourceKind: sourceKind,
+    ));
+  }
+  return out;
+}

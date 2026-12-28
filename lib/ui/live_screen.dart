@@ -53,10 +53,28 @@ class _LiveScreenState extends ConsumerState<LiveScreen> {
 
   String _scopeLabel(LiveScope scope, bool ar) => switch (scope) {
         LiveScope.all => ar ? 'الكل' : 'All',
-        LiveScope.general => ar ? 'تاريخ وأدب وإعلام' : 'History & culture',
-        LiveScope.heritage => ar ? 'تراث ونصوص' : 'Heritage & texts',
+        LiveScope.general => ar ? 'تاريخ وأدب وإعلام وفن' : 'History, media & arts',
+        LiveScope.heritage => ar ? 'أحاديث ولغة وتراث' : 'Hadith, Arabic & heritage',
         LiveScope.academic => ar ? 'أبحاث علمية' : 'Scientific papers',
       };
+
+  static const List<String> _starterAr = [
+    'إنما الأعمال بالنيات',
+    'المفعول لأجله',
+    'حرب أكتوبر 1973',
+    'أم كلثوم',
+  ];
+
+  static const List<String> _starterEn = [
+    'Vitamin D immunity',
+    'Alexandria Library history',
+    'Arabic maqam',
+  ];
+
+  void _pickQuickQuery(String q) {
+    _controller.text = q;
+    _start();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -133,8 +151,8 @@ class _LiveScreenState extends ConsumerState<LiveScreen> {
                 ),
                 child: Text(
                   ar
-                      ? 'ابحث مباشرة بالعربي أو الإنجليزي في التاريخ والنحو والأدب والتراث والأغاني والعلوم. بنعرضلك مقتطفات حرفية من ويكيبيديا العربية وويكي مصدر وOpenAlex وEurope PMC، ونوع كل مصدر واضح.'
-                      : 'Search directly in Arabic or English across history, language, literature, heritage, music, and science. Shows verbatim excerpts from Arabic/English Wikipedia, Wikisource, OpenAlex, and Europe PMC with clear source tiers.',
+                      ? 'ابحث بالعربي أو الإنجليزي في الأحاديث (hdith.com والدرر السنية)، النحو واللغة (ويكاموس)، التاريخ والأدب والإعلام والأغاني (ويكيبيديا وويكي بيانات وويكي مصدر)، والأبحاث العلمية (OpenAlex وEurope PMC) — مع خلاصة سريعة موثّقة من المصادر.'
+                      : 'Search in Arabic or English across hadith collections & Dorar verdicts, Arabic lexicon, history, arts, media, and scientific papers — with a grounded summary tied to each source.',
                   style: const TextStyle(
                     fontSize: 13,
                     height: 1.75,
@@ -187,7 +205,7 @@ class _LiveScreenState extends ConsumerState<LiveScreen> {
                       style: const TextStyle(fontSize: 15, color: kInk),
                       decoration: InputDecoration(
                         hintText: ar
-                            ? 'اكتب أي موضوع: تاريخ، نحو، أدب، أحاديث، أغاني، علوم…'
+                            ? 'اكتب أي موضوع: حديث، نحو، أدب، تاريخ، أغنية، علم…'
                             : 'Type any topic: history, literature, music, science…',
                         hintStyle: const TextStyle(fontSize: 14, color: kMuted),
                         filled: true,
@@ -239,7 +257,43 @@ class _LiveScreenState extends ConsumerState<LiveScreen> {
                   ),
                 ],
               ),
-              const SizedBox(height: 22),
+              if (state.recentQueries.isNotEmpty) ...[
+                const SizedBox(height: 10),
+                Wrap(
+                  spacing: 6,
+                  runSpacing: 6,
+                  children: [
+                    for (final q in state.recentQueries)
+                      ActionChip(
+                        label: Text(q, style: const TextStyle(fontSize: 12, color: kInk)),
+                        backgroundColor: kCard,
+                        side: const BorderSide(color: kHair),
+                        onPressed: state.loading ? null : () => _pickQuickQuery(q),
+                      ),
+                  ],
+                ),
+              ] else if (state.result == null && !state.loading && !state.showEnglishStep) ...[
+                const SizedBox(height: 12),
+                Text(
+                  ar ? 'جرّب تبحث عن:' : 'Try searching:',
+                  style: const TextStyle(fontSize: 12, color: kMuted),
+                ),
+                const SizedBox(height: 6),
+                Wrap(
+                  spacing: 6,
+                  runSpacing: 6,
+                  children: [
+                    for (final q in (ar ? _starterAr : _starterEn))
+                      ActionChip(
+                        label: Text(q, style: const TextStyle(fontSize: 12, color: kInk)),
+                        backgroundColor: kCard,
+                        side: const BorderSide(color: kHair),
+                        onPressed: () => _pickQuickQuery(q),
+                      ),
+                  ],
+                ),
+              ],
+              const SizedBox(height: 20),
               if (state.showEnglishStep)
                 EnglishStepPanel(
                   ar: ar,
