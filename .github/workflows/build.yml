@@ -40,6 +40,8 @@ jobs:
 
       - name: Analyze
         run: flutter analyze --no-fatal-infos
+      - name: Architecture gate
+        run: dart tools/check_arch.dart
 
       - name: Test
         run: flutter test
@@ -140,6 +142,8 @@ jobs:
 
       - name: Analyze
         run: flutter analyze --no-fatal-infos
+      - name: Architecture gate
+        run: dart tools/check_arch.dart
 
       - name: Test
         run: flutter test

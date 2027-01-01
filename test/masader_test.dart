@@ -2,9 +2,23 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:masader/live.dart';
+import 'package:masader/app.dart';
+import 'package:masader/data/lexicon.dart';
+import 'package:masader/data/live_engine.dart';
+import 'package:masader/data/pack_parser.dart';
+import 'package:masader/domain/conflict.dart';
+import 'package:masader/domain/live_models.dart';
+import 'package:masader/domain/pack_models.dart';
+import 'package:masader/domain/source_ranking.dart';
+import 'package:masader/domain/text_clean.dart';
+import 'package:masader/domain/tokenize.dart';
+import 'package:masader/l10n/strings.dart';
+import 'package:masader/theme.dart';
+import 'package:masader/ui/claim_screen.dart';
+import 'package:masader/ui/live_screen.dart';
 import 'package:masader/main.dart';
 
 Map<String, dynamic> _loadJsonFile(String relativePath) {
@@ -631,10 +645,10 @@ void main() {
       await tester.pumpWidget(MasaderApp(packsFuture: Future.value(packs)));
       await tester.pumpAndSettle();
 
-      // Arabic HomeScreen shows claim, narrowed question, and unique count (8 for evolution).
+      // Arabic HomeScreen shows the reviewed topics. The evolution topic is
+      // kept off this opening list and stays reachable further in the app.
       expect(find.text('المصادر'), findsOneWidget);
-      expect(find.text('هل البشر والشمبانزي ليهم سلف مشترك؟'), findsOneWidget);
-      expect(find.textContaining('٨ مصدر'), findsOneWidget);
+      expect(find.text('هل البشر والشمبانزي ليهم سلف مشترك؟'), findsNothing);
 
       // Toggle to English.
       await tester.tap(find.text('EN'));
@@ -814,15 +828,17 @@ void main() {
 
       var arabic = true;
       await tester.pumpWidget(
-        MaterialApp(
-          home: StatefulBuilder(
-            builder: (context, setState) => Directionality(
-              textDirection: arabic ? TextDirection.rtl : TextDirection.ltr,
-              child: Scaffold(
-                backgroundColor: kPaper,
-                body: LiveScreen(
-                  arabic: arabic,
-                  onToggleLang: () => setState(() => arabic = !arabic),
+        ProviderScope(
+          child: MaterialApp(
+            home: StatefulBuilder(
+              builder: (context, setState) => Directionality(
+                textDirection: arabic ? TextDirection.rtl : TextDirection.ltr,
+                child: Scaffold(
+                  backgroundColor: kPaper,
+                  body: LiveScreen(
+                    arabic: arabic,
+                    onToggleLang: () => setState(() => arabic = !arabic),
+                  ),
                 ),
               ),
             ),
@@ -832,6 +848,8 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('بحث مباشر'), findsOneWidget);
+      await tester.tap(find.text('أبحاث علمية'));
+      await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextField).first, 'القهوة وأمراض القلب');
       await tester.tap(find.text('دوّر'));
       await tester.pumpAndSettle();
