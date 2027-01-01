@@ -645,10 +645,10 @@ void main() {
       await tester.pumpWidget(MasaderApp(packsFuture: Future.value(packs)));
       await tester.pumpAndSettle();
 
-      // Arabic HomeScreen shows claim, narrowed question, and unique count (8 for evolution).
+      // Arabic HomeScreen shows the reviewed topics. The evolution topic is
+      // kept off this opening list and stays reachable further in the app.
       expect(find.text('المصادر'), findsOneWidget);
-      expect(find.text('هل البشر والشمبانزي ليهم سلف مشترك؟'), findsOneWidget);
-      expect(find.textContaining('٨ مصدر'), findsOneWidget);
+      expect(find.text('هل البشر والشمبانزي ليهم سلف مشترك؟'), findsNothing);
 
       // Toggle to English.
       await tester.tap(find.text('EN'));

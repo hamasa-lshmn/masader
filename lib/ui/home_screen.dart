@@ -12,6 +12,11 @@ class HomeScreen extends StatelessWidget {
   final Strings strings;
   final VoidCallback onToggleLang;
   final VoidCallback? onOpenLive;
+
+  /// Topics kept off the list the app opens with. They stay in the app and are
+  /// still listed on the "something else on your mind?" screen.
+  static const hiddenFromHome = {'evolution'};
+
   const HomeScreen({
     super.key,
     required this.packs,
@@ -89,7 +94,9 @@ class HomeScreen extends StatelessWidget {
               const Rule(),
               const SizedBox(height: 22),
               SectionLabel(s.covered),
-              ...packs.map((p) => _ClaimCard(pack: p, strings: s)),
+              ...packs
+                  .where((p) => !hiddenFromHome.contains(p.claimId))
+                  .map((p) => _ClaimCard(pack: p, strings: s)),
               const SizedBox(height: 6),
               Semantics(
                 button: true,
